@@ -1,25 +1,5 @@
 [
   {
-    "id": "sample2",
-    "name": {
-      "ar": "هودي شتوي مبطن",
-      "en": "Lined winter hoodie"
-    },
-    "desc": {
-      "ar": "هودي ثقيل مبطن بفرو من الداخل، مناسب للشتا.",
-      "en": "Heavy hoodie with a fleece lining, made for winter."
-    },
-    "cat": {
-      "ar": "ملابس",
-      "en": "Clothing"
-    },
-    "price": 549,
-    "old": 0,
-    "avail": true,
-    "img": "",
-    "created": 1797877152764
-  },
-  {
     "id": "sample3",
     "name": {
       "ar": "سماعة بلوتوث لاسلكية",
