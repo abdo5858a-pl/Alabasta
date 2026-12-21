@@ -1,25 +1,5 @@
 [
   {
-    "id": "sample3",
-    "name": {
-      "ar": "سماعة بلوتوث لاسلكية",
-      "en": "Wireless Bluetooth earbuds"
-    },
-    "desc": {
-      "ar": "بطارية تكفي 20 ساعة، مع علبة شحن وعزل للضوضاء.",
-      "en": "20-hour battery, charging case and noise isolation."
-    },
-    "cat": {
-      "ar": "إلكترونيات",
-      "en": "Electronics"
-    },
-    "price": 899,
-    "old": 1099,
-    "avail": true,
-    "img": "",
-    "created": 1797877151764
-  },
-  {
     "id": "sample4",
     "name": {
       "ar": "شاحن سريع 25 وات",
