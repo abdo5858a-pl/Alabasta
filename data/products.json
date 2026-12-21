@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sample1",
+    "name": {
+      "ar": "تيشيرت قطن بيزك",
+      "en": "Basic cotton T-shirt"
+    },
+    "desc": {
+      "ar": "تيشيرت قطن 100% مريح للاستخدام اليومي.\nمتاح بمقاسات من S إلى XXL.",
+      "en": "100% cotton T-shirt, comfy for everyday wear.\nSizes S to XXL."
+    },
+    "cat": {
+      "ar": "ملابس",
+      "en": "Clothing"
+    },
+    "price": 249,
+    "old": 299,
+    "avail": true,
+    "img": "",
+    "created": 1797877153764
+  },
+  {
+    "id": "sample2",
+    "name": {
+      "ar": "هودي شتوي مبطن",
+      "en": "Lined winter hoodie"
+    },
+    "desc": {
+      "ar": "هودي ثقيل مبطن بفرو من الداخل، مناسب للشتا.",
+      "en": "Heavy hoodie with a fleece lining, made for winter."
+    },
+    "cat": {
+      "ar": "ملابس",
+      "en": "Clothing"
+    },
+    "price": 549,
+    "old": 0,
+    "avail": true,
+    "img": "",
+    "created": 1797877152764
+  },
+  {
+    "id": "sample3",
+    "name": {
+      "ar": "سماعة بلوتوث لاسلكية",
+      "en": "Wireless Bluetooth earbuds"
+    },
+    "desc": {
+      "ar": "بطارية تكفي 20 ساعة، مع علبة شحن وعزل للضوضاء.",
+      "en": "20-hour battery, charging case and noise isolation."
+    },
+    "cat": {
+      "ar": "إلكترونيات",
+      "en": "Electronics"
+    },
+    "price": 899,
+    "old": 1099,
+    "avail": true,
+    "img": "",
+    "created": 1797877151764
+  },
+  {
+    "id": "sample4",
+    "name": {
+      "ar": "شاحن سريع 25 وات",
+      "en": "25W fast charger"
+    },
+    "desc": {
+      "ar": "شاحن سريع يدعم أغلب الموبايلات الحديثة.",
+      "en": "Fast charger that supports most modern phones."
+    },
+    "cat": {
+      "ar": "إلكترونيات",
+      "en": "Electronics"
+    },
+    "price": 299,
+    "old": 0,
+    "avail": true,
+    "img": "",
+    "created": 1797877150764
+  },
+  {
+    "id": "sample5",
+    "name": {
+      "ar": "مج سيراميك مطبوع",
+      "en": "Printed ceramic mug"
+    },
+    "desc": {
+      "ar": "مج سيراميك سعة 350 مل، يصلح هدية لطيفة.",
+      "en": "350 ml ceramic mug, a lovely gift."
+    },
+    "cat": {
+      "ar": "هدايا",
+      "en": "Gifts"
+    },
+    "price": 120,
+    "old": 0,
+    "avail": true,
+    "img": "",
+    "created": 1797877149764
+  },
+  {
+    "id": "sample6",
+    "name": {
+      "ar": "شمعة معطرة فانيليا",
+      "en": "Vanilla scented candle"
+    },
+    "desc": {
+      "ar": "شمعة بريحة الفانيليا تدوم حوالي 25 ساعة.",
+      "en": "Vanilla candle that burns for about 25 hours."
+    },
+    "cat": {
+      "ar": "هدايا",
+      "en": "Gifts"
+    },
+    "price": 95,
+    "old": 130,
+    "avail": true,
+    "img": "",
+    "created": 1797877148764
+  }
+]

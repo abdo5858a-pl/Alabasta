@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة الإدارة | Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%231b2a4a'/%3E%3Cpath d='M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z' fill='%23ff6a2b'/%3E%3C/svg%3E">
+<script src="js/common.js"></script>
+<script src="js/admin-i18n.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff6a2b"/><path d="M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z" fill="#fff"/><path d="M13 13v-1.5a4 4 0 0 1 8 0V13" fill="none" stroke="#fff" stroke-width="2.2"/></svg>
+      <span data-t="adminTitle"></span>
+    </div>
+    <a class="hbtn" href="./" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg><span class="lbl" data-t="viewStore"></span></a>
+    <button class="hbtn" type="button" data-lang-toggle data-ta="langLabel"><span data-t="lang"></span></button>
+    <button class="hbtn" type="button" data-theme-toggle data-ta="theme"><span class="theme-ico"></span></button>
+    <button class="hbtn" type="button" id="logout" hidden data-ta="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl" data-t="logout"></span></button>
+  </div>
+</header>
+
+<!-- Login -->
+<main class="wrap" id="loginView">
+  <div class="login card">
+    <h1 data-t="loginTitle"></h1>
+    <p class="note" data-t="loginIntro"></p>
+    <form id="loginForm">
+      <div class="row2">
+        <div><label for="gOwner" data-t="owner"></label><input class="f" id="gOwner" dir="ltr" autocomplete="username" required></div>
+        <div><label for="gRepo" data-t="repo"></label><input class="f" id="gRepo" dir="ltr" required></div>
+      </div>
+      <label for="gBranch" data-t="branch"></label><input class="f" id="gBranch" dir="ltr" value="main" required>
+      <label for="gToken" data-t="token"></label><input class="f" id="gToken" type="password" dir="ltr" autocomplete="current-password" required>
+      <label class="chk"><input type="checkbox" id="gRemember" checked> <span data-t="remember"></span></label>
+      <div class="acts"><button class="primary" type="submit" id="loginBtn" data-t="loginBtn"></button></div>
+      <div class="status" id="loginStatus" role="alert"></div>
+    </form>
+    <details style="margin-top:16px">
+      <summary data-t="howToken" style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center"></summary>
+      <ol class="steps">
+        <li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li>
+      </ol>
+      <a class="ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-t="openTokenPage"></a>
+    </details>
+  </div>
+</main>
+
+<!-- Dashboard -->
+<main class="wrap" id="appView" hidden>
+  <div class="admin-top">
+    <h1 id="storeTitle"></h1>
+    <button class="primary" type="button" id="newBtn" data-t="newProduct"></button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="banner" data-t="deployNote"></div>
+  <div class="tabs" role="tablist" style="margin-top:14px">
+    <button role="tab" type="button" aria-selected="true" data-tab="tProducts" data-t="products"></button>
+    <button role="tab" type="button" aria-selected="false" data-tab="tForm" id="formTab" data-t="addProduct"></button>
+    <button role="tab" type="button" aria-selected="false" data-tab="tSettings" data-t="storeInfo"></button>
+  </div>
+
+  <section class="panel" id="tProducts" role="tabpanel">
+    <input class="f" id="aq" type="search" data-tp="searchAdmin" data-ta="searchAdmin" style="max-width:420px">
+    <div id="alist" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel" id="tForm" role="tabpanel" hidden>
+    <form id="pForm" class="card">
+      <div class="row2">
+        <div><label for="nameAr" data-t="nameAr"></label><input class="f" id="nameAr" dir="rtl" maxlength="120"></div>
+        <div><label for="nameEn" data-t="nameEn"></label><input class="f" id="nameEn" dir="ltr" maxlength="120"></div>
+      </div>
+      <div class="row2">
+        <div><label for="price" data-t="price"></label><input class="f" id="price" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div><label for="oldPrice" data-t="oldPrice"></label><input class="f" id="oldPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="row2">
+        <div><label for="catAr" data-t="catAr"></label><input class="f" id="catAr" dir="rtl" list="catsAr" maxlength="40"><datalist id="catsAr"></datalist></div>
+        <div><label for="catEn" data-t="catEn"></label><input class="f" id="catEn" dir="ltr" list="catsEn" maxlength="40"><datalist id="catsEn"></datalist></div>
+      </div>
+      <div class="row2">
+        <div><label for="descAr" data-t="descAr"></label><textarea class="f" id="descAr" dir="rtl" maxlength="2000"></textarea></div>
+        <div><label for="descEn" data-t="descEn"></label><textarea class="f" id="descEn" dir="ltr" maxlength="2000"></textarea></div>
+      </div>
+      <label for="img" data-t="image"></label>
+      <input class="f" id="img" type="file" accept="image/*">
+      <div class="prev" id="prev" hidden></div>
+      <div class="acts" id="imgActs" hidden><button class="ghost danger" type="button" id="rmImg" data-t="removeImage"></button></div>
+      <label class="chk"><input type="checkbox" id="avail" checked> <span data-t="availLbl"></span></label>
+      <div class="acts"><button class="primary" type="submit" id="saveBtn" data-t="save"></button><button class="ghost" type="button" id="cancelBtn" data-t="cancel"></button></div>
+      <div class="status" id="pStatus" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="panel" id="tSettings" role="tabpanel" hidden>
+    <form id="sForm" class="card">
+      <div class="row2">
+        <div><label for="sNameAr" data-t="storeNameAr"></label><input class="f" id="sNameAr" dir="rtl" maxlength="60"></div>
+        <div><label for="sNameEn" data-t="storeNameEn"></label><input class="f" id="sNameEn" dir="ltr" maxlength="60"></div>
+      </div>
+      <div class="row2">
+        <div><label for="sTagAr" data-t="taglineAr"></label><input class="f" id="sTagAr" dir="rtl" maxlength="140"></div>
+        <div><label for="sTagEn" data-t="taglineEn"></label><input class="f" id="sTagEn" dir="ltr" maxlength="140"></div>
+      </div>
+      <label for="sPhone" data-t="waPhone"></label><input class="f" id="sPhone" dir="ltr" inputmode="tel" placeholder="201001234567">
+      <div class="row2">
+        <div><label for="sCurAr" data-t="currencyAr"></label><input class="f" id="sCurAr" dir="rtl" maxlength="10" placeholder="ج.م"></div>
+        <div><label for="sCurEn" data-t="currencyEn"></label><input class="f" id="sCurEn" dir="ltr" maxlength="10" placeholder="EGP"></div>
+      </div>
+      <div class="acts"><button class="primary" type="submit" id="sSave" data-t="saveInfo"></button></div>
+      <div class="status" id="sStatus" role="alert"></div>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/admin.js"></script>
+</body>
+</html>

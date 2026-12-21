@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alabasta | ألاباستا</title>
+<meta name="description" content="متجر أونلاين: تصفح المنتجات واطلب عبر واتساب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23ff6a2b'/%3E%3Cpath d='M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="js/common.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff6a2b"/><path d="M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z" fill="#fff"/><path d="M13 13v-1.5a4 4 0 0 1 8 0V13" fill="none" stroke="#fff" stroke-width="2.2"/></svg>
+      <span class="sname"></span>
+    </a>
+    <button class="hbtn" type="button" data-lang-toggle data-ta="langLabel"><span data-t="lang"></span></button>
+    <button class="hbtn" type="button" data-theme-toggle data-ta="theme"><span class="theme-ico"></span></button>
+    <button class="hbtn cartbtn" type="button" id="cartBtn" data-ta="cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/></svg><span class="lbl" data-t="cart"></span><span class="count" id="cnt">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 class="sname"></h1>
+    <p id="htag"></p>
+    <form class="search" id="sform" role="search">
+      <input id="q" type="search" data-tp="search" data-ta="search" autocomplete="off">
+    </form>
+    <div class="chips" id="chips" role="group"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="bar">
+    <div><h2 id="ltitle"></h2><div class="note" id="lnote"></div></div>
+    <select id="sort" class="sel" aria-label="sort">
+      <option value="new" data-t="sortNew"></option>
+      <option value="low" data-t="sortLow"></option>
+      <option value="high" data-t="sortHigh"></option>
+      <option value="name" data-t="sortName"></option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b class="sname"></b><div id="fphone" dir="ltr"></div></div>
+    <div data-t="footer"></div>
+  </div>
+</footer>
+
+<dialog id="view" aria-labelledby="vt">
+  <div class="dh"><h2 id="vt"></h2><button class="x" type="button" data-close data-ta="close">×</button></div>
+  <div class="db" id="vbody"></div>
+</dialog>
+
+<dialog id="cart" aria-labelledby="ct">
+  <div class="dh"><h2 id="ct" data-t="cartTitle"></h2><button class="x" type="button" data-close data-ta="close">×</button></div>
+  <div class="db">
+    <div id="clist"></div>
+    <div class="sum"><span data-t="total"></span><span id="ctotal">0</span></div>
+    <form id="cform">
+      <label for="cname" data-t="name"></label><input class="f" id="cname" autocomplete="name">
+      <label for="cphone" data-t="phone"></label><input class="f" id="cphone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr">
+      <label for="caddr" data-t="address"></label><input class="f" id="caddr" autocomplete="street-address">
+      <label for="cnote" data-t="notes"></label><textarea class="f" id="cnote"></textarea>
+    </form>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+      <span data-t="sendWa"></span>
+    </a>
+    <div class="acts"><button class="ghost" id="copyOrder" type="button" data-t="copyOrder"></button><button class="ghost danger" id="clearCart" type="button" data-t="clearCart"></button></div>
+    <div class="status" id="cstatus"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/store.js"></script>
+</body>
+</html>
