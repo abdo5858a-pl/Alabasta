@@ -1,25 +1,5 @@
 [
   {
-    "id": "mxxnd2o5dcbs",
-    "name": {
-      "ar": "15003",
-      "en": ""
-    },
-    "desc": {
-      "ar": "",
-      "en": ""
-    },
-    "cat": {
-      "ar": "",
-      "en": ""
-    },
-    "price": 400,
-    "old": 0,
-    "avail": true,
-    "img": "images/mxxnd2o5dcbs-mxxnd2o5.jpg",
-    "created": 1797880055082
-  },
-  {
     "id": "mxxnca4143po",
     "name": {
       "ar": "150001",
