@@ -1,25 +1,5 @@
 [
   {
-    "id": "sample1",
-    "name": {
-      "ar": "تيشيرت قطن بيزك",
-      "en": "Basic cotton T-shirt"
-    },
-    "desc": {
-      "ar": "تيشيرت قطن 100% مريح للاستخدام اليومي.\nمتاح بمقاسات من S إلى XXL.",
-      "en": "100% cotton T-shirt, comfy for everyday wear.\nSizes S to XXL."
-    },
-    "cat": {
-      "ar": "ملابس",
-      "en": "Clothing"
-    },
-    "price": 249,
-    "old": 299,
-    "avail": true,
-    "img": "",
-    "created": 1797877153764
-  },
-  {
     "id": "sample2",
     "name": {
       "ar": "هودي شتوي مبطن",
