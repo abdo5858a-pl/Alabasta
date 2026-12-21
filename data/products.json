@@ -1,25 +1,5 @@
 [
   {
-    "id": "mxxnca4143po",
-    "name": {
-      "ar": "150001",
-      "en": ""
-    },
-    "desc": {
-      "ar": "",
-      "en": ""
-    },
-    "cat": {
-      "ar": "",
-      "en": ""
-    },
-    "price": 350,
-    "old": 0,
-    "avail": true,
-    "img": "images/mxxnca4143po-mxxnca41.jpg",
-    "created": 1797880018359
-  },
-  {
     "id": "mxxnbezr8bvu",
     "name": {
       "ar": "15002",
