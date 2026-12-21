@@ -1,6 +1,15 @@
 {
-  "name": { "ar": "ألاباستا", "en": "Alabasta" },
-  "tagline": { "ar": "تسوق أحسن المنتجات واطلب بسهولة عبر واتساب", "en": "Shop great products and order easily on WhatsApp" },
+  "name": {
+    "ar": "ألاباستا",
+    "en": "Alabasta"
+  },
+  "tagline": {
+    "ar": "تسوق أحسن المنتجات واطلب بسهولة عبر واتساب",
+    "en": "Shop great products and order easily on WhatsApp"
+  },
   "phone": "",
-  "currency": { "ar": "ج.م", "en": "EGP" }
+  "currency": {
+    "ar": "ج.م",
+    "en": "EGP"
+  }
 }
