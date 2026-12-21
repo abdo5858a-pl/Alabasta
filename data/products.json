@@ -1,25 +1,5 @@
 [
   {
-    "id": "sample4",
-    "name": {
-      "ar": "شاحن سريع 25 وات",
-      "en": "25W fast charger"
-    },
-    "desc": {
-      "ar": "شاحن سريع يدعم أغلب الموبايلات الحديثة.",
-      "en": "Fast charger that supports most modern phones."
-    },
-    "cat": {
-      "ar": "إلكترونيات",
-      "en": "Electronics"
-    },
-    "price": 299,
-    "old": 0,
-    "avail": true,
-    "img": "",
-    "created": 1797877150764
-  },
-  {
     "id": "sample5",
     "name": {
       "ar": "مج سيراميك مطبوع",
