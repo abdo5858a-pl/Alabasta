@@ -84,6 +84,15 @@
       throw e;
     }
   }
+  /** Change a file from its latest version, retrying once if it changed on GitHub meanwhile (e.g. a new order). */
+  async function update(key, fn, message) {
+    for (let i = 0; ; i++) {
+      try {
+        if (key === 'products') { await saveProducts(fn(products), message); return; }
+        const next = fn(orders); await saveJson('orders', next, message); orders = next; return;
+      } catch (e) { if (!e.conflict || i >= 2) throw e; }
+    }
+  }
   async function saveProducts(next, message) {
     await saveJson('products', next.map(App.plain), message);
     products = next.map(p => App.norm(App.plain(p)));
@@ -102,7 +111,7 @@
     $('storeTitle').textContent = App.pick(settings.name) || t('defaultName');
     const avail = products.filter(App.inStock).length;
     $('stats').innerHTML = [[t('statTotal'), products.length], [t('statAvail'), avail], [t('statOut'), products.length - avail],
-      [t('statLow'), products.filter(isLow).length], [t('statOffers'), products.filter(p => price(p).pct > 0).length], [t('sections'), cats.length]]
+      [t('statLow'), products.filter(isLow).length], [t('statOffers'), products.filter(p => price(p).pct > 0).length], [t('sections'), cats.length], [t('statPending'), orders.filter(o => o.status === 'pending').length]]
       .map(([l, n]) => `<div><b>${esc(App.num(n))}</b>${esc(l)}</div>`).join('');
     const catOpts = cats.map(c => `<option value="${esc(c.id)}">${esc(App.pick(c.name))}</option>`).join('');
     const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
@@ -159,13 +168,37 @@
     }).join('');
   }
 
+  function orderRow(o, actions) {
+    const n = (o.items || []).reduce((s, x) => s + (Number(x.q) || 0), 0);
+    const d = new Date(o.at || 0).toLocaleString(App.lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    const st = o.status === 'pending' ? `<span class="pill warn">${esc(t('stPending'))}</span>` : o.status === 'cancelled' ? `<span class="pill">${esc(t('stCancelled'))}</span>` : `<span class="pill acc">${esc(t('stDone'))}</span>`;
+    return `<div class="al" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(t('orderLine', o.no, App.num(n), d))}</b> ${st}
+      <div class="note">${(o.items || []).map(x => esc(`${x.name} × ${x.q}`)).join('، ')}${o.total ? ' · ' + esc(money(o.total)) : ''}</div></div>
+      ${actions ? `<div class="acts"><button class="primary" type="button" data-odone="${esc(o.no)}">${esc(t('markDone'))}</button><button class="ghost danger" type="button" data-ocancel="${esc(o.no)}">${esc(t('cancelOrder'))}</button></div>` : ''}</div>`;
+  }
   function renderOrders() {
-    $('olist').innerHTML = !orders.length ? `<p class="note">${esc(t('noOrders'))}</p>` :
-      orders.slice(0, 30).map(o => {
-        const n = (o.items || []).reduce((s, x) => s + (Number(x.q) || 0), 0);
-        const d = new Date(o.at || 0).toLocaleString(App.lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-        return `<div class="al" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(t('orderLine', o.no, App.num(n), d))}</b><div class="note">${(o.items || []).map(x => esc(`${x.name} × ${x.q}`)).join('، ')}</div></div></div>`;
-      }).join('');
+    const pend = orders.filter(o => o.status === 'pending');
+    $('plist').innerHTML = pend.length ? pend.map(o => orderRow(o, true)).join('') : `<p class="note">${esc(t('noPending'))}</p>`;
+    const rest = orders.filter(o => o.status !== 'pending');
+    $('olist').innerHTML = rest.length ? rest.slice(0, 40).map(o => orderRow(o, false)).join('') : `<p class="note">${esc(t('noOrders'))}</p>`;
+  }
+  function markOrder(no, action, btn) {
+    if (busy) return;
+    if (action === 'cancel' && !confirmBtn(btn)) return;
+    return job(async () => {
+      btn.disabled = true;
+      try {
+        const o = orders.find(x => x.no === no);
+        if (!o || o.status !== 'pending') { await loadData(); return; }
+        if (action === 'cancel') {
+          const back = {};
+          for (const x of o.items || []) if (x.tracked !== false) back[x.id] = (back[x.id] || 0) + (Number(x.q) || 0);
+          if (Object.keys(back).length) await update('products', list => list.map(p => back[p.id] && p.stock != null ? { ...p, stock: p.stock + back[p.id] } : p), `Order ${no} cancelled: put items back in stock`);
+        }
+        await update('orders', list => list.map(x => x.no === no ? { ...x, status: action === 'cancel' ? 'cancelled' : 'done', closed: Date.now() } : x), `Order ${no}: ${action === 'cancel' ? 'cancelled' : 'sold'}`);
+        App.toast(t(action === 'cancel' ? 'cancelOk' : 'doneOk', no)); render();
+      } catch (e) { App.toast(errMsg(e)); btn.disabled = false; }
+    });
   }
 
   function tab(id) {
@@ -208,7 +241,7 @@
   function fillSettings() {
     $('sNameAr').value = settings.name.ar; $('sNameEn').value = settings.name.en;
     $('sTagAr').value = settings.tagline.ar; $('sTagEn').value = settings.tagline.en;
-    $('sPhone').value = settings.phone; $('sCurAr').value = settings.currency.ar; $('sCurEn').value = settings.currency.en;
+    $('sPhone').value = settings.phone; $('sApi').value = settings.orderApi; $('sCurAr').value = settings.currency.ar; $('sCurEn').value = settings.currency.en;
   }
 
   /* shrink photos to max 1200px JPEG before upload */
@@ -402,10 +435,8 @@
       try {
         const q = {}; for (const x of items) if (x.p) q[x.p.id] = (q[x.p.id] || 0) + x.q;
         await saveProducts(products.map(p => q[p.id] && p.stock != null ? { ...p, stock: Math.max(0, p.stock - q[p.id]) } : p), `Order ${no}: take sold items out of stock`);
-        const rec = { no, at: Date.now(), items: items.filter(x => x.p).map(x => ({ id: x.p.id, name: App.pick(x.p.name), q: x.q, price: price(x.p).final })) };
-        const nextOrders = [rec, ...orders].slice(0, 300);
-        await saveJson('orders', nextOrders, `Record order ${no}`);
-        orders = nextOrders;
+        const rec = { no, at: Date.now(), status: 'done', items: items.filter(x => x.p).map(x => ({ id: x.p.id, name: App.pick(x.p.name), q: x.q, price: price(x.p).final })) };
+        await update('orders', list => [rec, ...list].slice(0, 300), `Record order ${no}`);
         App.toast(t('orderDone', no)); $('oText').value = ''; render();
       } catch (e) { status('oStatus', errMsg(e), true); checkOrder(); }
     });
@@ -417,7 +448,8 @@
       name: { ar: $('sNameAr').value.trim(), en: $('sNameEn').value.trim() },
       tagline: { ar: $('sTagAr').value.trim(), en: $('sTagEn').value.trim() },
       phone: $('sPhone').value.replace(/\D/g, ''),
-      currency: { ar: $('sCurAr').value.trim(), en: $('sCurEn').value.trim() }
+      currency: { ar: $('sCurAr').value.trim(), en: $('sCurEn').value.trim() },
+      orderApi: App.normSettings({ orderApi: $('sApi').value }).orderApi
     };
     return job(async () => {
       $('sSave').disabled = true;
@@ -475,13 +507,16 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
+    if (d.tab === 'tOrders' && !busy) job(() => loadData().catch(() => {}));
     if (d.tab) { if (d.tab === 'tForm' && !editId && !$('nameAr').value && !$('nameEn').value) openForm(null); else tab(d.tab); return; }
     if (d.edit) { openForm(d.edit); return; }
     if (d.del) { deleteProduct(d.del, b); return; }
     if (d.cedit) { editSection(d.cedit); return; }
     if (d.cdel) { deleteSection(d.cdel, b); return; }
     if (d.cup) { moveSection(Number(d.cup), -1); return; }
-    if (d.cdown) moveSection(Number(d.cdown), 1);
+    if (d.cdown) { moveSection(Number(d.cdown), 1); return; }
+    if (d.odone) { markOrder(d.odone, 'done', b); return; }
+    if (d.ocancel) markOrder(d.ocancel, 'cancel', b);
   });
   $('alist').addEventListener('change', e => {
     const el = e.target;
@@ -505,6 +540,15 @@
   $('oText').addEventListener('input', checkOrder);
   $('oApply').addEventListener('click', applyOrder);
   $('sForm').addEventListener('submit', saveSettings);
+  $('sApiTest').addEventListener('click', async () => {
+    const u = App.normSettings({ orderApi: $('sApi').value }).orderApi;
+    const note = $('sApiNote');
+    if (!u) { note.textContent = t('apiBad'); note.classList.add('err'); return; }
+    try {
+      const j = await (await fetch(u, { cache: 'no-store' })).json();
+      note.textContent = j && j.ready ? t('apiOk') : t('apiNoToken'); note.classList.toggle('err', !(j && j.ready));
+    } catch (e) { note.textContent = t('apiBad'); note.classList.add('err'); }
+  });
   $('aq').addEventListener('input', renderList);
   $('aFilter').addEventListener('change', renderList);
   $('img').addEventListener('change', async () => {

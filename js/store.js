@@ -182,7 +182,22 @@
   $('sort').addEventListener('change', renderGrid);
   $('cform').addEventListener('input', updateWa);
   $('cform').addEventListener('submit', e => e.preventDefault());
-  $('wa').addEventListener('click', e => { if ($('wa').getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+  $('wa').addEventListener('click', e => {
+    if ($('wa').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
+    /* WhatsApp opens through the link itself; the order service (if set) takes the quantities out of stock */
+    const it = items();
+    if (settings.orderApi && it.length) {
+      const body = JSON.stringify({ no: ensureOrderNo(), items: it.map(x => ({ id: x.p.id, q: x.q })), total: it.reduce((s, x) => s + price(x.p).final * x.q, 0) });
+      try { fetch(settings.orderApi, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, keepalive: true }).catch(() => {}); } catch (er) {}
+      /* show the sold quantities right away on this device */
+      for (const x of it) if (x.p.stock != null) x.p.stock = Math.max(0, x.p.stock - x.q);
+    }
+    setTimeout(() => {
+      cart = {}; orderNo = ''; App.store.set('orderNo', null); saveCart();
+      if ($('cart').open) $('cart').close();
+      render(); App.toast(t('sent'));
+    }, 600);
+  });
   $('copyOrder').addEventListener('click', async () => {
     const txt = orderText(); if (!txt) { App.toast(t('emptyCart')); return; }
     try { await navigator.clipboard.writeText(txt); App.toast(t('copied')); } catch (e) { App.toast(t('copyFail')); }

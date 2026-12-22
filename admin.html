@@ -65,7 +65,7 @@
     <button role="tab" type="button" aria-selected="true" data-tab="tProducts" data-t="products"></button>
     <button role="tab" type="button" aria-selected="false" data-tab="tForm" id="formTab" data-t="addProduct"></button>
     <button role="tab" type="button" aria-selected="false" data-tab="tCats" data-t="sections"></button>
-    <button role="tab" type="button" aria-selected="false" data-tab="tOrders" data-t="orders"></button>
+    <button role="tab" type="button" aria-selected="false" data-tab="tOrders" data-t="ordersTab"></button>
     <button role="tab" type="button" aria-selected="false" data-tab="tSettings" data-t="storeInfo"></button>
   </div>
 
@@ -145,17 +145,20 @@
   </section>
 
   <section class="panel" id="tOrders" role="tabpanel" hidden>
-    <div class="card">
-      <h2 style="margin:0;font-size:20px" data-t="recordOrder"></h2>
+    <h2 style="font-size:20px;margin:0 0 4px" data-t="pendingTitle"></h2>
+    <p class="note" data-t="pendingHint"></p>
+    <div id="plist"></div>
+    <h2 style="font-size:20px;margin:26px 0 4px" data-t="recentOrders"></h2>
+    <div id="olist"></div>
+    <details class="card" style="margin-top:22px">
+      <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center" data-t="recordOrder"></summary>
       <p class="note" data-t="recordHint"></p>
       <label for="oText" data-t="pasteOrder"></label>
       <textarea class="f" id="oText" style="min-height:140px"></textarea>
       <div id="oResult"></div>
       <div class="acts"><button class="primary" type="button" id="oApply" data-t="deduct" disabled></button></div>
       <div class="status" id="oStatus" role="alert"></div>
-    </div>
-    <h2 style="font-size:20px;margin:22px 0 4px" data-t="recentOrders"></h2>
-    <div id="olist"></div>
+    </details>
   </section>
 
   <section class="panel" id="tSettings" role="tabpanel" hidden>
@@ -169,6 +172,9 @@
         <div><label for="sTagEn" data-t="taglineEn"></label><input class="f" id="sTagEn" dir="ltr" maxlength="140"></div>
       </div>
       <label for="sPhone" data-t="waPhone"></label><input class="f" id="sPhone" dir="ltr" inputmode="tel" placeholder="201001234567">
+      <label for="sApi" data-t="orderApi"></label>
+      <div class="tools"><input class="f" id="sApi" dir="ltr" inputmode="url" placeholder="https://alabasta-orders.example.workers.dev"><button class="ghost" type="button" id="sApiTest" data-t="testApi"></button></div>
+      <div class="note" id="sApiNote" data-t="orderApiHint"></div>
       <div class="row2">
         <div><label for="sCurAr" data-t="currencyAr"></label><input class="f" id="sCurAr" dir="rtl" maxlength="10" placeholder="ج.م"></div>
         <div><label for="sCurEn" data-t="currencyEn"></label><input class="f" id="sCurEn" dir="ltr" maxlength="10" placeholder="EGP"></div>

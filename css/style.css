@@ -148,3 +148,4 @@ legend{font-weight:700;padding:0 6px}
 .ord th{color:var(--mute);font-weight:600}
 .scroll{overflow-x:auto}
 @media(max-width:560px){.al.sel4{grid-template-columns:28px 52px minmax(0,1fr)}.al.sel4 .acts{grid-column:1/-1}}
+.err{color:var(--bad)}

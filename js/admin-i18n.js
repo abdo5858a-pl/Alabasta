@@ -99,3 +99,25 @@ Object.assign(App.STR.en, {
   colProduct: 'Product', colQty: 'Qty', colStock: 'In stock', colAfter: 'After', notTracked: 'Not tracked',
   orderLine: (no, n, d) => `Order ${no} · ${n} items · ${d}`
 });
+
+/* Automatic stock from orders */
+Object.assign(App.STR.ar, {
+  ordersTab: 'الطلبات', orderApi: 'رابط خدمة الطلبات (عشان الكمية تنقص لوحدها)', testApi: 'اختبار',
+  orderApiHint: 'لو الخانة دي فاضية، الكمية مش هتنقص لوحدها وهتحتاج تسجل الطلب بإيدك من تبويب الطلبات.',
+  apiOk: 'الخدمة شغالة ومتوصلة بالمستودع.', apiNoToken: 'الخدمة شغالة بس لسه مضفتش المفتاح GITHUB_TOKEN فيها.', apiBad: 'مش قادر أوصل للخدمة. اتأكد من الرابط.',
+  pendingTitle: 'طلبات مستنية تأكيد', pendingHint: 'دي طلبات اتبعتت من المتجر والكمية اتخصمت منها لوحدها. لما الطلب يتسلم اضغط "تم البيع"، ولو الزبون لغى أو مكملش اضغط "إلغاء" والكمية هترجع المخزن.',
+  noPending: 'مفيش طلبات مستنية.', markDone: 'تم البيع', cancelOrder: 'إلغاء ورجّع الكمية',
+  doneOk: n => `الطلب ${n} اتسجل إنه اتباع`, cancelOk: n => `الطلب ${n} اتلغى والكمية رجعت`,
+  stPending: 'مستني', stDone: 'اتباع', stCancelled: 'اتلغى', statPending: 'طلبات مستنية',
+  recordOrder: 'طلب جه من غير ما الكمية تتخصم؟ سجله بإيدك'
+});
+Object.assign(App.STR.en, {
+  ordersTab: 'Orders', orderApi: 'Order service link (so stock goes down by itself)', testApi: 'Test',
+  orderApiHint: 'If this is empty, stock will not go down by itself and you record orders by hand in the Orders tab.',
+  apiOk: 'The service works and can reach the repository.', apiNoToken: 'The service runs, but the GITHUB_TOKEN secret is not added yet.', apiBad: 'Cannot reach the service. Check the link.',
+  pendingTitle: 'Orders waiting for confirmation', pendingHint: 'These orders came from the store and their quantities were already taken out of stock. When an order is delivered click "Sold". If the customer cancels or never confirms, click "Cancel" and the quantities go back to stock.',
+  noPending: 'No orders waiting.', markDone: 'Sold', cancelOrder: 'Cancel and restock',
+  doneOk: n => `Order ${n} marked as sold`, cancelOk: n => `Order ${n} cancelled and restocked`,
+  stPending: 'Waiting', stDone: 'Sold', stCancelled: 'Cancelled', statPending: 'Waiting orders',
+  recordOrder: 'Order arrived without taking stock out? Record it by hand'
+});
