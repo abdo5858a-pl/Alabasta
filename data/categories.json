@@ -6,7 +6,8 @@
       "en": "Mens"
     },
     "discount": 0,
-    "until": ""
+    "until": "",
+    "parent": ""
   },
   {
     "id": "smxz1j1sgww32",
@@ -15,7 +16,8 @@
       "en": "Womens"
     },
     "discount": 0,
-    "until": ""
+    "until": "",
+    "parent": ""
   },
   {
     "id": "smxz1jfl5limj",
@@ -24,7 +26,8 @@
       "en": "Boys"
     },
     "discount": 0,
-    "until": ""
+    "until": "",
+    "parent": ""
   },
   {
     "id": "smxz1jkdrukpc",
@@ -32,6 +35,47 @@
       "ar": "بنات",
       "en": "Girls"
     },
+    "discount": 0,
+    "until": "",
+    "parent": ""
+  },
+  {
+    "id": "s1a29f150addmc",
+    "name": {
+      "ar": "ملابس",
+      "en": "Clothing"
+    },
+    "parent": "smxz1it6lim5z",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f150addms",
+    "name": {
+      "ar": "أحذية",
+      "en": "Shoes"
+    },
+    "parent": "smxz1it6lim5z",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f150addwc",
+    "name": {
+      "ar": "ملابس",
+      "en": "Clothing"
+    },
+    "parent": "smxz1j1sgww32",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f150addws",
+    "name": {
+      "ar": "أحذية",
+      "en": "Shoes"
+    },
+    "parent": "smxz1j1sgww32",
     "discount": 0,
     "until": ""
   }
