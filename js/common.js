@@ -15,7 +15,9 @@
       loading: 'جاري تحميل المنتجات...', loadErr: 'تعذر تحميل المنتجات. حدّث الصفحة بعد شوية.',
       orderNew: s => `طلب جديد من ${s}`, orderTotal: 'الإجمالي', close: 'إغلاق', details: 'تفاصيل',
       inc: 'زيادة', dec: 'تقليل', theme: 'تبديل الوضع الفاتح والغامق', lang: 'English', langLabel: 'Switch to English',
-      wa: 'واتساب', defaultName: 'ألاباستا', defaultTag: 'تسوق أحسن المنتجات واطلب بسهولة عبر واتساب', currency: 'ج.م'
+      wa: 'واتساب', defaultName: 'ألاباستا', defaultTag: 'تسوق أحسن المنتجات واطلب بسهولة عبر واتساب', currency: 'ج.م',
+      offers: 'العروض', left: n => `باقي ${n} بس`, maxQty: n => `المتاح ${n} بس`, orderNo: 'رقم الطلب',
+      orderCode: 'كود الطلب للمتجر (متمسحوش)', until: d => `العرض لحد ${d}`, outCart: 'خلص من المخزن واتشال من السلة'
     },
     en: {
       search: 'Search products...', all: 'All', allProducts: 'All products', nProducts: n => `${n} ${n === 1 ? 'product' : 'products'}`,
@@ -31,7 +33,9 @@
       loading: 'Loading products...', loadErr: 'Could not load products. Refresh in a moment.',
       orderNew: s => `New order from ${s}`, orderTotal: 'Total', close: 'Close', details: 'Details',
       inc: 'Increase', dec: 'Decrease', theme: 'Toggle light and dark mode', lang: 'عربي', langLabel: 'التحويل للعربية',
-      wa: 'WhatsApp', defaultName: 'Alabasta', defaultTag: 'Shop great products and order easily on WhatsApp', currency: 'EGP'
+      wa: 'WhatsApp', defaultName: 'Alabasta', defaultTag: 'Shop great products and order easily on WhatsApp', currency: 'EGP',
+      offers: 'Offers', left: n => `Only ${n} left`, maxQty: n => `Only ${n} available`, orderNo: 'Order number',
+      orderCode: 'Store code (please keep)', until: d => `Offer ends ${d}`, outCart: 'Sold out and removed from your cart'
     }
   };
 
@@ -96,14 +100,51 @@
       clearTimeout(App._tt); App._tt = setTimeout(() => e.classList.remove('on'), 2400);
     },
     /** Normalise a product record read from JSON. */
+    /**
+     * Normalise a product record read from JSON.
+     * price = the regular price. disc = optional product discount {type:'percent'|'price', value, until:'YYYY-MM-DD'|''}.
+     * stock = units left, or null when quantity isn't tracked. Older records that used old > price become a 'price' discount.
+     */
     norm(x) {
       const tx = v => (v && typeof v === 'object') ? { ar: String(v.ar || ''), en: String(v.en || '') } : { ar: String(v || ''), en: '' };
+      let price = Number(x.price) || 0, old = Number(x.old) || 0, disc = null;
+      if (x.disc && (x.disc.type === 'percent' || x.disc.type === 'price') && Number(x.disc.value) > 0) {
+        disc = { type: x.disc.type, value: Number(x.disc.value), until: /^\d{4}-\d{2}-\d{2}$/.test(x.disc.until || '') ? x.disc.until : '' };
+      } else if (old > price) { disc = { type: 'price', value: price, until: '' }; price = old; }
+      const st = x.stock;
       return {
-        id: String(x.id || ''), name: tx(x.name), desc: tx(x.desc), cat: tx(x.cat),
-        price: Number(x.price) || 0, old: Number(x.old) || 0, avail: x.avail !== false,
+        id: String(x.id || ''), name: tx(x.name), desc: tx(x.desc), cat: tx(x.cat), catId: String(x.catId || ''),
+        price, disc, avail: x.avail !== false,
+        stock: st === null || st === undefined || st === '' || !isFinite(Number(st)) ? null : Math.max(0, Math.floor(Number(st))),
         img: typeof x.img === 'string' ? x.img : '', created: Number(x.created) || 0
       };
     },
+    /** Plain record for saving to products.json. */
+    plain(p) {
+      return { id: p.id, name: p.name, desc: p.desc, catId: p.catId || '', cat: p.cat, price: p.price, disc: p.disc || null,
+        stock: p.stock == null ? null : p.stock, avail: p.avail, img: p.img, created: p.created };
+    },
+    normCat(c) {
+      const tx = v => (v && typeof v === 'object') ? { ar: String(v.ar || ''), en: String(v.en || '') } : { ar: String(v || ''), en: '' };
+      const d = Math.min(95, Math.max(0, Number(c.discount) || 0));
+      return { id: String(c.id || ''), name: tx(c.name), discount: d, until: /^\d{4}-\d{2}-\d{2}$/.test(c.until || '') ? c.until : '' };
+    },
+    /** Today's local date as YYYY-MM-DD. */
+    today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+    live(until) { return !until || until >= App.today(); },
+    /** Final price of a product after its own discount or its section's discount, whichever is lower. */
+    priceOf(p, cats) {
+      const base = p.price; let final = base;
+      if (p.disc && App.live(p.disc.until)) {
+        const v = p.disc.type === 'percent' ? base * (1 - Math.min(100, p.disc.value) / 100) : p.disc.value;
+        if (v < final) final = v;
+      }
+      const c = cats && p.catId ? cats.find(k => k.id === p.catId) : null;
+      if (c && c.discount > 0 && App.live(c.until)) { const v = base * (1 - c.discount / 100); if (v < final) final = v; }
+      final = Math.max(0, Math.round(final * 100) / 100);
+      return { base, final, pct: base > 0 && final < base ? Math.round((1 - final / base) * 100) : 0 };
+    },
+    inStock(p) { return p.avail && (p.stock == null || p.stock > 0); },
     normSettings(s) {
       s = s || {};
       const tx = v => (v && typeof v === 'object') ? { ar: String(v.ar || ''), en: String(v.en || '') } : { ar: String(v || ''), en: '' };

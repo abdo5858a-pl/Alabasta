@@ -64,12 +64,24 @@
   <div class="tabs" role="tablist" style="margin-top:14px">
     <button role="tab" type="button" aria-selected="true" data-tab="tProducts" data-t="products"></button>
     <button role="tab" type="button" aria-selected="false" data-tab="tForm" id="formTab" data-t="addProduct"></button>
+    <button role="tab" type="button" aria-selected="false" data-tab="tCats" data-t="sections"></button>
+    <button role="tab" type="button" aria-selected="false" data-tab="tOrders" data-t="orders"></button>
     <button role="tab" type="button" aria-selected="false" data-tab="tSettings" data-t="storeInfo"></button>
   </div>
 
   <section class="panel" id="tProducts" role="tabpanel">
-    <input class="f" id="aq" type="search" data-tp="searchAdmin" data-ta="searchAdmin" style="max-width:420px">
-    <div id="alist" style="margin-top:8px"></div>
+    <div class="tools">
+      <input class="f" id="aq" type="search" data-tp="searchAdmin" data-ta="searchAdmin">
+      <select class="sel" id="aFilter" data-ta="filterBy"></select>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <b id="bulkN"></b>
+      <select class="sel" id="bulkCat" data-ta="moveTo"></select>
+      <button class="primary" type="button" id="bulkMove" data-t="move"></button>
+      <button class="ghost" type="button" id="bulkNone" data-t="unselect"></button>
+    </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="pickAll"> <span data-t="selectAll"></span></label>
+    <div id="alist"></div>
   </section>
 
   <section class="panel" id="tForm" role="tabpanel" hidden>
@@ -79,13 +91,29 @@
         <div><label for="nameEn" data-t="nameEn"></label><input class="f" id="nameEn" dir="ltr" maxlength="120"></div>
       </div>
       <div class="row2">
+        <div><label for="pCat" data-t="section"></label><select class="f" id="pCat"></select></div>
         <div><label for="price" data-t="price"></label><input class="f" id="price" type="number" min="0" step="0.01" inputmode="decimal" required></div>
-        <div><label for="oldPrice" data-t="oldPrice"></label><input class="f" id="oldPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
       </div>
-      <div class="row2">
-        <div><label for="catAr" data-t="catAr"></label><input class="f" id="catAr" dir="rtl" list="catsAr" maxlength="40"><datalist id="catsAr"></datalist></div>
-        <div><label for="catEn" data-t="catEn"></label><input class="f" id="catEn" dir="ltr" list="catsEn" maxlength="40"><datalist id="catsEn"></datalist></div>
-      </div>
+      <fieldset>
+        <legend data-t="discount"></legend>
+        <div class="row2">
+          <div><label for="dType" data-t="discType"></label>
+            <select class="f" id="dType"><option value="" data-t="discNone"></option><option value="percent" data-t="discPercent"></option><option value="price" data-t="discPrice"></option></select></div>
+          <div><label for="dValue" id="dValueLbl" data-t="discValue"></label><input class="f" id="dValue" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <div class="row2">
+          <div><label for="dUntil" data-t="discUntil"></label><input class="f" id="dUntil" type="date"></div>
+          <div><label>&nbsp;</label><div class="note" id="dPreview"></div></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-t="stockTitle"></legend>
+        <div class="row2">
+          <div><label for="stock" data-t="stockQty"></label><input class="f" id="stock" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div><label>&nbsp;</label><div class="note" data-t="stockHint"></div></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="avail" checked> <span data-t="availLbl"></span></label>
+      </fieldset>
       <div class="row2">
         <div><label for="descAr" data-t="descAr"></label><textarea class="f" id="descAr" dir="rtl" maxlength="2000"></textarea></div>
         <div><label for="descEn" data-t="descEn"></label><textarea class="f" id="descEn" dir="ltr" maxlength="2000"></textarea></div>
@@ -94,10 +122,40 @@
       <input class="f" id="img" type="file" accept="image/*">
       <div class="prev" id="prev" hidden></div>
       <div class="acts" id="imgActs" hidden><button class="ghost danger" type="button" id="rmImg" data-t="removeImage"></button></div>
-      <label class="chk"><input type="checkbox" id="avail" checked> <span data-t="availLbl"></span></label>
       <div class="acts"><button class="primary" type="submit" id="saveBtn" data-t="save"></button><button class="ghost" type="button" id="cancelBtn" data-t="cancel"></button></div>
       <div class="status" id="pStatus" role="alert"></div>
     </form>
+  </section>
+
+  <section class="panel" id="tCats" role="tabpanel" hidden>
+    <form id="cForm" class="card">
+      <h2 id="cFormTitle" style="margin:0;font-size:20px" data-t="newSection"></h2>
+      <div class="row2">
+        <div><label for="cNameAr" data-t="sectionAr"></label><input class="f" id="cNameAr" dir="rtl" maxlength="40"></div>
+        <div><label for="cNameEn" data-t="sectionEn"></label><input class="f" id="cNameEn" dir="ltr" maxlength="40"></div>
+      </div>
+      <div class="row2">
+        <div><label for="cDisc" data-t="sectionDisc"></label><input class="f" id="cDisc" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="0"></div>
+        <div><label for="cUntil" data-t="discUntil"></label><input class="f" id="cUntil" type="date"></div>
+      </div>
+      <div class="acts"><button class="primary" type="submit" id="cSave" data-t="saveSection"></button><button class="ghost" type="button" id="cCancel" data-t="cancel" hidden></button></div>
+      <div class="status" id="cStatus" role="alert"></div>
+    </form>
+    <div id="clist" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="tOrders" role="tabpanel" hidden>
+    <div class="card">
+      <h2 style="margin:0;font-size:20px" data-t="recordOrder"></h2>
+      <p class="note" data-t="recordHint"></p>
+      <label for="oText" data-t="pasteOrder"></label>
+      <textarea class="f" id="oText" style="min-height:140px"></textarea>
+      <div id="oResult"></div>
+      <div class="acts"><button class="primary" type="button" id="oApply" data-t="deduct" disabled></button></div>
+      <div class="status" id="oStatus" role="alert"></div>
+    </div>
+    <h2 style="font-size:20px;margin:22px 0 4px" data-t="recentOrders"></h2>
+    <div id="olist"></div>
   </section>
 
   <section class="panel" id="tSettings" role="tabpanel" hidden>

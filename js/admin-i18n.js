@@ -53,3 +53,49 @@ Object.assign(App.STR.en, {
   waPhone: 'WhatsApp number for orders (with country code, e.g. 201001234567)', currencyAr: 'Currency (Arabic)', currencyEn: 'Currency (English)',
   saveInfo: 'Save details', infoSaved: 'Store details saved', loadingData: 'Loading store data...'
 });
+
+/* Sections, discounts, stock and orders */
+Object.assign(App.STR.ar, {
+  sections: 'الأقسام', orders: 'تسجيل طلب', section: 'القسم', noSection: 'من غير قسم',
+  discount: 'الخصم', discType: 'نوع الخصم', discNone: 'من غير خصم', discPercent: 'نسبة مئوية %', discPrice: 'سعر بعد الخصم',
+  discValue: 'قيمة الخصم', discValuePct: 'النسبة %', discValuePrice: 'السعر بعد الخصم', discUntil: 'الخصم ينتهي يوم (اختياري)',
+  discPreview: (a, b, n) => `هيتعرض بـ ${a} بدل ${b} (خصم ${n}%)`, discBad: 'سعر الخصم لازم يبقى أقل من السعر الأصلي.',
+  stockTitle: 'الكمية', stockQty: 'الكمية في المخزن', stockHint: 'سيبها فاضية لو مش عايز تتابع الكمية. لما توصل صفر المنتج بيظهر "نفد" لوحده.',
+  availLbl: 'معروض للبيع', statLow: 'قربت تخلص', statOffers: 'عليها خصم',
+  fAll: 'كل المنتجات', fLow: 'قربت تخلص (5 أو أقل)', fOut: 'نفدت', fOffers: 'عليها خصم', fNoSec: 'من غير قسم', filterBy: 'فلترة',
+  selectAll: 'تحديد الكل', selected: n => `محدد ${n}`, moveTo: 'نقل إلى قسم', move: 'نقل', unselect: 'إلغاء التحديد',
+  moved: n => `اتنقل ${n} منتج`, stockSaved: 'اتحفظت الكمية', unlimited: 'غير محدودة', qtyLbl: 'الكمية',
+  newSection: 'قسم جديد', editSection: 'تعديل قسم', sectionAr: 'اسم القسم (عربي)', sectionEn: 'اسم القسم (English)',
+  sectionDisc: 'خصم على القسم كله % (اختياري)', saveSection: 'حفظ القسم', sectionSaved: 'اتحفظ القسم', sectionDeleted: 'اتحذف القسم',
+  needSection: 'اكتب اسم القسم.', noSections: 'مفيش أقسام لسه. اعمل أول قسم من فوق، وبعدين انقل المنتجات ليه من تبويب المنتجات.',
+  nItems: n => `${n} منتج`, up: 'لفوق', down: 'لتحت', expired: 'انتهى', untilShort: d => `لحد ${d}`,
+  delSectionHint: 'منتجاته هتفضل موجودة من غير قسم.',
+  recordOrder: 'خصم كمية طلب من المخزن', recordHint: 'لما يوصلك طلب على واتساب وتأكده، انسخ الرسالة كلها والصقها هنا. هنقرا المنتجات والكميات من كود الطلب اللي في آخرها ونخصمها من المخزن.',
+  pasteOrder: 'رسالة الطلب', deduct: 'خصم من المخزن', noCode: 'مش لاقي كود الطلب في الرسالة. اتأكد إنك نسخت الرسالة كلها لحد آخرها.',
+  unknownItem: 'منتج اتمسح', notEnough: 'الكمية مش كفاية', already: n => `الطلب ${n} اتسجل قبل كده. لو سجلته تاني الكمية هتتخصم مرتين.`,
+  orderDone: n => `اتسجل الطلب ${n} واتخصمت الكميات`, recentOrders: 'آخر الطلبات المسجلة', noOrders: 'مفيش طلبات مسجلة لسه.',
+  colProduct: 'المنتج', colQty: 'الكمية', colStock: 'في المخزن', colAfter: 'بعد الخصم', notTracked: 'مش متتابعة',
+  orderLine: (no, n, d) => `طلب ${no} · ${n} قطعة · ${d}`
+});
+Object.assign(App.STR.en, {
+  sections: 'Sections', orders: 'Record order', section: 'Section', noSection: 'No section',
+  discount: 'Discount', discType: 'Discount type', discNone: 'No discount', discPercent: 'Percentage %', discPrice: 'Sale price',
+  discValue: 'Discount value', discValuePct: 'Percent %', discValuePrice: 'Sale price', discUntil: 'Discount ends on (optional)',
+  discPreview: (a, b, n) => `Shows as ${a} instead of ${b} (${n}% off)`, discBad: 'The sale price must be lower than the regular price.',
+  stockTitle: 'Quantity', stockQty: 'Quantity in stock', stockHint: 'Leave empty if you don\'t track quantity. At zero the product shows "Sold out" by itself.',
+  availLbl: 'Listed for sale', statLow: 'Running low', statOffers: 'On sale',
+  fAll: 'All products', fLow: 'Running low (5 or less)', fOut: 'Sold out', fOffers: 'On sale', fNoSec: 'No section', filterBy: 'Filter',
+  selectAll: 'Select all', selected: n => `${n} selected`, moveTo: 'Move to section', move: 'Move', unselect: 'Clear selection',
+  moved: n => `Moved ${n} products`, stockSaved: 'Quantity saved', unlimited: 'Not tracked', qtyLbl: 'Qty',
+  newSection: 'New section', editSection: 'Edit section', sectionAr: 'Section name (Arabic)', sectionEn: 'Section name (English)',
+  sectionDisc: 'Discount on the whole section % (optional)', saveSection: 'Save section', sectionSaved: 'Section saved', sectionDeleted: 'Section deleted',
+  needSection: 'Enter a section name.', noSections: 'No sections yet. Create one above, then move products into it from the Products tab.',
+  nItems: n => `${n} products`, up: 'Up', down: 'Down', expired: 'Ended', untilShort: d => `until ${d}`,
+  delSectionHint: 'Its products stay, without a section.',
+  recordOrder: 'Take an order out of stock', recordHint: 'When a WhatsApp order arrives and you confirm it, copy the whole message and paste it here. The products and quantities are read from the order code at its end and taken out of stock.',
+  pasteOrder: 'Order message', deduct: 'Take out of stock', noCode: 'No order code found. Make sure you copied the whole message to the end.',
+  unknownItem: 'Deleted product', notEnough: 'Not enough stock', already: n => `Order ${n} was already recorded. Recording it again takes the stock out twice.`,
+  orderDone: n => `Order ${n} recorded and stock updated`, recentOrders: 'Recently recorded orders', noOrders: 'No orders recorded yet.',
+  colProduct: 'Product', colQty: 'Qty', colStock: 'In stock', colAfter: 'After', notTracked: 'Not tracked',
+  orderLine: (no, n, d) => `Order ${no} · ${n} items · ${d}`
+});
