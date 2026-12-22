@@ -326,8 +326,12 @@
       "ar": "",
       "en": ""
     },
-    "price": 350,
-    "disc": null,
+    "price": 400,
+    "disc": {
+      "type": "price",
+      "value": 350,
+      "until": "2026-12-31"
+    },
     "stock": null,
     "avail": true,
     "img": "images/mxxstr70mlxi-mxxstr71.jpg",
