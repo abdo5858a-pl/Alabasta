@@ -152,3 +152,8 @@ legend{font-weight:700;padding:0 6px}
 footer .credit{display:block;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff26;text-align:center;font-size:14px;color:#d7deeb}
 #appView,#loginView{min-height:calc(100vh - 160px)}
 footer > .credit:first-child{margin-top:0;padding-top:0;border:0}
+.chip.sub{min-height:36px;font-size:15px;border-color:#ffffff40;background:#ffffff14}
+.chip.sub[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#subchips{padding-top:8px}
+.al.subcat{padding-inline-start:34px}
+.al.subcat .t{background:transparent;color:var(--mute)}

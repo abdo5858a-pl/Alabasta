@@ -23,9 +23,12 @@
 
   /* sections: saved sections that have products, then older free-text categories */
   const legacyKey = p => (p.cat.ar || p.cat.en).trim();
+  const topOf = id => { const c = cats.find(k => k.id === id); if (!c) return null; const p = c.parent && cats.find(k => k.id === c.parent && k.id !== c.id); return p || c; };
+  const kids = id => cats.filter(c => c.parent === id && c.id !== id);
+  const inSection = (p, id) => p.catId === id || kids(id).some(k => k.id === p.catId);
   function sections() {
     const out = [];
-    for (const c of cats) if (products.some(p => p.catId === c.id)) out.push({ key: 'c:' + c.id, label: App.pick(c.name) });
+    for (const { c, depth } of App.catTree(cats)) if (!depth && products.some(p => inSection(p, c.id))) out.push({ key: 'c:' + c.id, label: App.pick(c.name) });
     const seen = new Set();
     for (const p of products) {
       if (p.catId && cats.some(c => c.id === p.catId)) continue;
@@ -33,22 +36,35 @@
     }
     return out;
   }
-  const catLabel = p => { const c = p.catId && cats.find(k => k.id === p.catId); return c ? App.pick(c.name) : App.pick(p.cat); };
+  const catLabel = p => (p.catId && App.catPath(cats, p.catId)) || App.pick(p.cat);
+  /* sub-sections of the chosen main section that have products */
+  function subSections() {
+    if (!filter.startsWith('c:')) return null;
+    const top = topOf(filter.slice(2)); if (!top) return null;
+    const subs = kids(top.id).filter(k => products.some(p => p.catId === k.id));
+    return subs.length ? { top, subs } : null;
+  }
   const hasOffers = () => products.some(p => price(p).pct > 0);
 
   function renderChips() {
     const s = sections(), offers = hasOffers();
-    const keys = ['*', ...(offers ? ['offers'] : []), ...s.map(x => x.key)];
-    if (!keys.includes(filter)) filter = '*';
+    if (!filter.startsWith('c:') && !['*', ...(offers ? ['offers'] : []), ...s.map(x => x.key)].includes(filter)) filter = '*';
     $('chips').setAttribute('aria-label', t('all'));
+    if (filter.startsWith('c:') && !cats.some(c => c.id === filter.slice(2) && products.some(p => inSection(p, c.id)))) filter = '*';
+    const top = filter.startsWith('c:') ? topOf(filter.slice(2)) : null;
+    const on = x => x.key === filter || (top && x.key === 'c:' + top.id);
     $('chips').innerHTML = [{ key: '*', label: t('all') }, ...(offers ? [{ key: 'offers', label: t('offers') }] : []), ...s]
-      .map(x => `<button class="chip" type="button" data-cat="${esc(x.key)}" aria-pressed="${x.key === filter}">${esc(x.label)}</button>`).join('');
+      .map(x => `<button class="chip" type="button" data-cat="${esc(x.key)}" aria-pressed="${!!on(x)}">${esc(x.label)}</button>`).join('');
+    const sub = subSections();
+    $('subchips').hidden = !sub;
+    $('subchips').innerHTML = sub ? [{ key: 'c:' + sub.top.id, label: t('all') }, ...sub.subs.map(k => ({ key: 'c:' + k.id, label: App.pick(k.name) }))]
+      .map(x => `<button class="chip sub" type="button" data-cat="${esc(x.key)}" aria-pressed="${x.key === filter}">${esc(x.label)}</button>`).join('') : '';
   }
 
   function match(p) {
     if (filter === '*') return true;
     if (filter === 'offers') return price(p).pct > 0;
-    if (filter.startsWith('c:')) return p.catId === filter.slice(2);
+    if (filter.startsWith('c:')) { const id = filter.slice(2), c = cats.find(k => k.id === id); return c && topOf(id) === c ? inSection(p, id) : p.catId === id; }
     return !(p.catId && cats.some(c => c.id === p.catId)) && legacyKey(p) === filter.slice(2);
   }
 
@@ -79,7 +95,8 @@
 
   function renderGrid() {
     const s = sections().find(x => x.key === filter);
-    $('ltitle').textContent = filter === '*' ? t('allProducts') : filter === 'offers' ? t('offers') : (s ? s.label : t('allProducts'));
+    const path = filter.startsWith('c:') ? App.catPath(cats, filter.slice(2)) : '';
+    $('ltitle').textContent = filter === '*' ? t('allProducts') : filter === 'offers' ? t('offers') : (path || (s ? s.label : t('allProducts')));
     if (failed) { $('lnote').textContent = t('loadErr'); $('grid').innerHTML = ''; return; }
     if (!loaded) { $('lnote').textContent = t('loading'); return; }
     const r = filtered();
@@ -214,14 +231,28 @@
     $(id).addEventListener('change', () => App.store.set('co-' + id, $(id).value));
   });
 
-  /* load data (query string avoids the GitHub Pages cache so edits show quickly) */
-  const bust = '?v=' + Date.now();
-  const json = (f, fallback) => fetch(f + bust, { cache: 'no-store' }).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
-  Promise.all([
-    fetch('data/products.json' + bust, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    json('data/settings.json', {}),
-    json('data/categories.json', [])
-  ]).then(([p, s, c]) => {
+  /*
+   * Load data. Fast path: read the newest commit straight from GitHub, so changes saved in the
+   * admin page show on the next visit without waiting for GitHub Pages to rebuild the site.
+   * If that fails (not on github.io, or GitHub's hourly limit for this visitor), read this site's own copy.
+   */
+  async function loadFrom(base, bust) {
+    const get = (f, fallback) => fetch(base + f + bust, { cache: 'no-store' }).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
+    const pr = await fetch(base + 'data/products.json' + bust, { cache: 'no-store' });
+    if (!pr.ok) throw new Error(pr.status);
+    return Promise.all([pr.json(), get('data/settings.json', {}), get('data/categories.json', [])]);
+  }
+  async function loadFresh() {
+    const r = App.repoGuess(); if (!r) throw new Error('not github.io');
+    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.repo)}/commits/main`, { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' });
+    const sha = (await res.text()).trim();
+    if (!res.ok || !/^[0-9a-f]{40}$/.test(sha)) throw new Error('sha');
+    const base = `https://raw.githubusercontent.com/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.repo)}/${sha}/`;
+    const data = await loadFrom(base, '');
+    App.assetBase = base;
+    return data;
+  }
+  loadFresh().catch(() => loadFrom('', '?v=' + Date.now())).then(([p, s, c]) => {
     products = (Array.isArray(p) ? p : (p.products || [])).map(App.norm).filter(x => x.id);
     settings = App.normSettings(s);
     cats = (Array.isArray(c) ? c : []).map(App.normCat).filter(x => x.id);

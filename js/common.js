@@ -90,8 +90,18 @@
       return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g${h}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 70% 62%)"/><stop offset="1" stop-color="hsl(${(h + 30) % 360} 65% 45%)"/></linearGradient></defs><rect width="200" height="200" fill="url(#g${h})"/><ellipse cx="100" cy="160" rx="58" ry="10" fill="#0003"/><path d="M52 72h96l-9 82a8 8 0 0 1-8 7H69a8 8 0 0 1-8-7z" fill="#fff" opacity=".92"/><path d="M78 72v-8a22 22 0 0 1 44 0v8" fill="none" stroke="#fff" stroke-width="8"/><text x="100" y="128" text-anchor="middle" font-size="44" font-weight="700" fill="hsl(${h} 55% 38%)" font-family="IBM Plex Sans Arabic,Tahoma,sans-serif">${l}</text></svg>`;
     },
     /** Product image or drawn placeholder. `src` lets the admin page override with a local preview. */
+    /** Where data and photos are read from: '' = this site, or a raw.githubusercontent.com folder for the newest commit. */
+    assetBase: '',
+    /** owner/repo when the site runs on GitHub Pages (owner.github.io/repo). */
+    repoGuess() {
+      const h = location.hostname;
+      if (!h.endsWith('.github.io')) return null;
+      const owner = h.slice(0, -'.github.io'.length);
+      const seg = location.pathname.split('/').filter(Boolean)[0];
+      return { owner, repo: seg && !seg.endsWith('.html') ? seg : h };
+    },
     pic(p, src) {
-      const s = src || (p.img && /^images\/[\w.-]+$/.test(p.img) ? p.img : '');
+      const s = src || (p.img && /^images\/[\w.-]+$/.test(p.img) ? App.assetBase + p.img : '');
       return s ? `<img src="${App.esc(s)}" alt="${App.esc(App.pick(p.name))}" loading="lazy">` : App.art(p);
     },
     toast(msg) {
@@ -127,7 +137,20 @@
     normCat(c) {
       const tx = v => (v && typeof v === 'object') ? { ar: String(v.ar || ''), en: String(v.en || '') } : { ar: String(v || ''), en: '' };
       const d = Math.min(95, Math.max(0, Number(c.discount) || 0));
-      return { id: String(c.id || ''), name: tx(c.name), discount: d, until: /^\d{4}-\d{2}-\d{2}$/.test(c.until || '') ? c.until : '' };
+      return { id: String(c.id || ''), name: tx(c.name), parent: String(c.parent || ''), discount: d, until: /^\d{4}-\d{2}-\d{2}$/.test(c.until || '') ? c.until : '' };
+    },
+    /** Sections in display order: each main section followed by its sub-sections. depth 0 = main, 1 = sub. */
+    catTree(cats) {
+      const isTop = c => !c.parent || c.parent === c.id || !cats.some(k => k.id === c.parent);
+      const out = [];
+      for (const c of cats) if (isTop(c)) { out.push({ c, depth: 0 }); for (const k of cats) if (!isTop(k) && k.parent === c.id) out.push({ c: k, depth: 1 }); }
+      return out;
+    },
+    /** Section name with its main section, e.g. "رجال › أحذية". */
+    catPath(cats, id) {
+      const c = cats.find(k => k.id === id); if (!c) return '';
+      const p = c.parent && c.parent !== c.id ? cats.find(k => k.id === c.parent) : null;
+      return p ? `${App.pick(p.name)} › ${App.pick(c.name)}` : App.pick(c.name);
     },
     /** Today's local date as YYYY-MM-DD. */
     today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
@@ -140,7 +163,8 @@
         if (v < final) final = v;
       }
       const c = cats && p.catId ? cats.find(k => k.id === p.catId) : null;
-      if (c && c.discount > 0 && App.live(c.until)) { const v = base * (1 - c.discount / 100); if (v < final) final = v; }
+      const parent = c && c.parent ? cats.find(k => k.id === c.parent && k.id !== c.id) : null;
+      for (const s of [c, parent]) if (s && s.discount > 0 && App.live(s.until)) { const v = base * (1 - s.discount / 100); if (v < final) final = v; }
       final = Math.max(0, Math.round(final * 100) / 100);
       return { base, final, pct: base > 0 && final < base ? Math.round((1 - final / base) * 100) : 0 };
     },

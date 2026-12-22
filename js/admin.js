@@ -102,9 +102,10 @@
 
   /* ---------- rendering ---------- */
   const money = n => App.money(n, settings);
-  const imgSrc = p => localImg[p.img] || '';
+  const imgSrc = p => localImg[p.img] || (cfg && p.img ? `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/${p.img}` : '');
   const price = p => App.priceOf(p, cats);
-  const catName = id => { const c = cats.find(k => k.id === id); return c ? App.pick(c.name) : ''; };
+  const catName = id => App.catPath(cats, id);
+  const subIds = id => cats.filter(c => c.parent === id && c.id !== id).map(c => c.id);
   const isLow = p => p.stock != null && p.stock > 0 && p.stock <= 5;
 
   function render() {
@@ -113,10 +114,14 @@
     $('stats').innerHTML = [[t('statTotal'), products.length], [t('statAvail'), avail], [t('statOut'), products.length - avail],
       [t('statLow'), products.filter(isLow).length], [t('statOffers'), products.filter(p => price(p).pct > 0).length], [t('sections'), cats.length], [t('statPending'), orders.filter(o => o.status === 'pending').length]]
       .map(([l, n]) => `<div><b>${esc(App.num(n))}</b>${esc(l)}</div>`).join('');
-    const catOpts = cats.map(c => `<option value="${esc(c.id)}">${esc(App.pick(c.name))}</option>`).join('');
+    const tree = App.catTree(cats);
+    const catOpts = tree.map(({ c }) => `<option value="${esc(c.id)}">${esc(catName(c.id))}</option>`).join('');
     const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
     keep('aFilter', [['all', t('fAll')], ['low', t('fLow')], ['out', t('fOut')], ['offers', t('fOffers')], ['nosec', t('fNoSec')]]
-      .map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('') + cats.map(c => `<option value="c:${esc(c.id)}">${esc(App.pick(c.name))}</option>`).join(''));
+      .map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('') + tree.map(({ c }) => `<option value="c:${esc(c.id)}">${esc(catName(c.id))}</option>`).join(''));
+    const tops = tree.filter(x => !x.depth && x.c.id !== editCat);
+    keep('cParent', `<option value="">${esc(t('mainSection'))}</option>` + tops.map(({ c }) => `<option value="${esc(c.id)}">${esc(App.pick(c.name))}</option>`).join(''));
+    $('cParent').disabled = !!(editCat && subIds(editCat).length);
     keep('bulkCat', `<option value="">${esc(t('noSection'))}</option>` + catOpts);
     keep('pCat', `<option value="">${esc(t('noSection'))}</option>` + catOpts);
     renderList(); renderCats(); renderOrders(); checkOrder();
@@ -130,7 +135,7 @@
       if (f === 'out') return !App.inStock(p);
       if (f === 'offers') return price(p).pct > 0;
       if (f === 'nosec') return !cats.some(c => c.id === p.catId);
-      if (f.startsWith('c:')) return p.catId === f.slice(2);
+      if (f.startsWith('c:')) { const id = f.slice(2); return p.catId === id || subIds(id).includes(p.catId); }
       return true;
     }).sort((a, b) => b.created - a.created);
   }
@@ -158,13 +163,17 @@
   function renderBulk() { $('bulk').hidden = !picked.size; $('bulkN').textContent = t('selected', App.num(picked.size)); }
 
   function renderCats() {
-    $('clist').innerHTML = !cats.length ? `<p class="note">${esc(t('noSections'))}</p>` : cats.map((c, i) => {
-      const n = products.filter(p => p.catId === c.id).length;
+    const tree = App.catTree(cats);
+    $('clist').innerHTML = !cats.length ? `<p class="note">${esc(t('noSections'))}</p>` : tree.map(({ c, depth }) => {
+      const sib = tree.filter(x => x.depth === depth && (depth ? x.c.parent === c.parent : true)).map(x => x.c.id);
+      const k = sib.indexOf(c.id);
+      const n = products.filter(p => p.catId === c.id || (!depth && subIds(c.id).includes(p.catId))).length;
       const disc = c.discount ? (App.live(c.until) ? `<span class="pill acc">${esc(t('off', App.num(c.discount)))}${c.until ? ' · ' + esc(t('untilShort', c.until)) : ''}</span>` : `<span class="pill">${esc(t('off', App.num(c.discount)))} · ${esc(t('expired'))}</span>`) : '';
-      return `<div class="al"><div class="t" style="display:grid;place-items:center;font-weight:700;font-size:22px">${esc(App.pick(c.name).charAt(0))}</div>
-        <div><b>${esc(App.pick(c.name))}</b><div class="note">${esc(t('nItems', App.num(n)))}</div><div>${disc}</div></div>
-        <div class="acts"><button class="ghost" type="button" data-cup="${i}" aria-label="${esc(t('up'))}" ${i ? '' : 'disabled'}>↑</button><button class="ghost" type="button" data-cdown="${i}" aria-label="${esc(t('down'))}" ${i < cats.length - 1 ? '' : 'disabled'}>↓</button>
-        <button class="ghost" type="button" data-cedit="${esc(c.id)}">${esc(t('edit'))}</button><button class="ghost danger" type="button" data-cdel="${esc(c.id)}" title="${esc(t('delSectionHint'))}">${esc(t('del'))}</button></div></div>`;
+      const subs = !depth ? subIds(c.id).length : 0;
+      return `<div class="al${depth ? ' subcat' : ''}"><div class="t" style="display:grid;place-items:center;font-weight:700;font-size:22px">${depth ? '↳' : esc(App.pick(c.name).charAt(0))}</div>
+        <div><b>${esc(App.pick(c.name))}</b><div class="note">${esc(t('nItems', App.num(n)))}${subs ? ' · ' + esc(t('nSubs', App.num(subs))) : ''}</div><div>${disc}</div></div>
+        <div class="acts">${!depth ? `<button class="ghost" type="button" data-csub="${esc(c.id)}">${esc(t('addSub'))}</button>` : ''}<button class="ghost" type="button" data-cmove="${esc(c.id)}:-1" aria-label="${esc(t('up'))}" ${k > 0 ? '' : 'disabled'}>↑</button><button class="ghost" type="button" data-cmove="${esc(c.id)}:1" aria-label="${esc(t('down'))}" ${k < sib.length - 1 ? '' : 'disabled'}>↓</button>
+        <button class="ghost" type="button" data-cedit="${esc(c.id)}">${esc(t('edit'))}</button><button class="ghost danger" type="button" data-cdel="${esc(c.id)}" title="${esc(t(subs ? 'delTopHint' : 'delSectionHint'))}">${esc(t('del'))}</button></div></div>`;
     }).join('');
   }
 
@@ -229,7 +238,7 @@
     $('dType').value = p && p.disc ? p.disc.type : ''; $('dValue').value = p && p.disc ? p.disc.value : ''; $('dUntil').value = p && p.disc ? p.disc.until : '';
     $('stock').value = p && p.stock != null ? p.stock : '';
     $('avail').checked = p ? p.avail : true; $('img').value = '';
-    showPreview(p && p.img ? (localImg[p.img] || p.img) : '');
+    showPreview(p && p.img ? imgSrc(p) : "");
     $('formTab').dataset.t = p ? 'editProduct' : 'addProduct'; $('formTab').textContent = t($('formTab').dataset.t);
     status('pStatus', ''); discPreview();
     tab('tForm'); $('nameAr').focus();
@@ -363,6 +372,7 @@
     const c = cats.find(k => k.id === id) || null; editCat = c ? c.id : null;
     $('cNameAr').value = c ? c.name.ar : ''; $('cNameEn').value = c ? c.name.en : '';
     $('cDisc').value = c && c.discount ? c.discount : ''; $('cUntil').value = c ? c.until : '';
+    render(); $('cParent').value = c && cats.some(k => k.id === c.parent) ? c.parent : '';
     $('cFormTitle').dataset.t = c ? 'editSection' : 'newSection'; $('cFormTitle').textContent = t($('cFormTitle').dataset.t);
     $('cCancel').hidden = !c; status('cStatus', '');
     if (c) $('cNameAr').focus();
@@ -371,7 +381,8 @@
     ev.preventDefault();
     const name = { ar: $('cNameAr').value.trim(), en: $('cNameEn').value.trim() };
     if (!name.ar && !name.en) { status('cStatus', t('needSection'), true); return; }
-    const rec = App.normCat({ id: editCat || 's' + slug(), name, discount: $('cDisc').value, until: $('cUntil').value });
+    const parent = editCat && subIds(editCat).length ? '' : $('cParent').value;
+    const rec = App.normCat({ id: editCat || 's' + slug(), name, parent, discount: $('cDisc').value, until: $('cUntil').value });
     const next = editCat ? cats.map(c => c.id === editCat ? rec : c) : [...cats, rec];
     return job(async () => {
       $('cSave').disabled = true;
@@ -389,7 +400,7 @@
     return job(async () => {
       btn.disabled = true;
       try {
-        const next = cats.filter(k => k.id !== id);
+        const next = cats.filter(k => k.id !== id).map(k => k.parent === id ? { ...k, parent: '' } : k);
         await saveJson('cats', next, `Delete section: ${c.name.en || c.name.ar}`);
         cats = next;
         if (products.some(p => p.catId === id)) await saveProducts(products.map(p => p.catId === id ? { ...p, catId: '' } : p), `Products of deleted section ${c.name.en || c.name.ar} now have no section`);
@@ -398,9 +409,13 @@
       } catch (e) { App.toast(errMsg(e)); btn.disabled = false; }
     });
   }
-  function moveSection(i, dir) {
-    const j = i + dir; if (j < 0 || j >= cats.length) return;
-    const next = cats.slice(); [next[i], next[j]] = [next[j], next[i]];
+  function moveSection(id, dir) {
+    const c = cats.find(k => k.id === id); if (!c) return;
+    const tree = App.catTree(cats), me = tree.find(x => x.c.id === id);
+    const sib = tree.filter(x => x.depth === me.depth && (me.depth ? x.c.parent === c.parent : true)).map(x => x.c.id);
+    const other = sib[sib.indexOf(id) + dir]; if (!other) return;
+    const next = cats.slice(), i = next.findIndex(k => k.id === id), j = next.findIndex(k => k.id === other);
+    [next[i], next[j]] = [next[j], next[i]];
     return job(async () => {
       try { await saveJson('cats', next, 'Reorder sections'); cats = next; render(); } catch (e) { App.toast(errMsg(e)); }
     });
@@ -513,8 +528,8 @@
     if (d.del) { deleteProduct(d.del, b); return; }
     if (d.cedit) { editSection(d.cedit); return; }
     if (d.cdel) { deleteSection(d.cdel, b); return; }
-    if (d.cup) { moveSection(Number(d.cup), -1); return; }
-    if (d.cdown) { moveSection(Number(d.cdown), 1); return; }
+    if (d.cmove) { const [id, dir] = d.cmove.split(':'); moveSection(id, Number(dir)); return; }
+    if (d.csub) { editSection(null); $('cParent').value = d.csub; $('cNameAr').focus(); $('cForm').scrollIntoView({ block: 'start' }); return; }
     if (d.odone) { markOrder(d.odone, 'done', b); return; }
     if (d.ocancel) markOrder(d.ocancel, 'cancel', b);
   });

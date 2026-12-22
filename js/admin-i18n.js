@@ -121,3 +121,13 @@ Object.assign(App.STR.en, {
   stPending: 'Waiting', stDone: 'Sold', stCancelled: 'Cancelled', statPending: 'Waiting orders',
   recordOrder: 'Order arrived without taking stock out? Record it by hand'
 });
+
+/* Sub-sections */
+Object.assign(App.STR.ar, {
+  parentLbl: 'نوعه', mainSection: 'قسم رئيسي (زي رجال أو سيدات)', addSub: '+ قسم فرعي',
+  nSubs: n => `${n} قسم فرعي`, delTopHint: 'أقسامه الفرعية هتبقى أقسام رئيسية، ومنتجاته هتفضل من غير قسم.'
+});
+Object.assign(App.STR.en, {
+  parentLbl: 'Type', mainSection: 'Main section (like Men or Women)', addSub: '+ Sub-section',
+  nSubs: n => `${n} sub-sections`, delTopHint: 'Its sub-sections become main sections, and its products stay without a section.'
+});
