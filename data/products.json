@@ -168,8 +168,12 @@
       "ar": "",
       "en": ""
     },
-    "price": 350,
-    "disc": null,
+    "price": 400,
+    "disc": {
+      "type": "price",
+      "value": 350,
+      "until": "2026-12-31"
+    },
     "stock": null,
     "avail": true,
     "img": "images/mxz4qwwe5y3c-mxz4qwwe.jpg",
