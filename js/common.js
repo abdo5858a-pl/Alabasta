@@ -21,7 +21,7 @@
       shopNow: 'تسوق دلوقتي', shopBy: 'تسوق حسب القسم', cod: 'الدفع عند الاستلام', viaWa: 'الطلب عبر واتساب',
       pcount: n => `${n} منتج متاح`, newB: 'جديد', related: 'ممكن يعجبك كمان', quantity: 'الكمية', toTop: 'لأول الصفحة',
       chatWa: 'كلمنا على واتساب', prev: 'السابق', next: 'التالي', sectionsT: 'الأقسام', contact: 'تواصل معانا',
-      sortLbl: 'الترتيب', quickView: 'عرض سريع', addedShort: 'اتضاف', viewAll: n => `${n} منتج`
+      sortLbl: 'الترتيب', quickView: 'عرض سريع', addedShort: 'اتضاف', viewAll: n => `${n} منتج`, results: q => `نتائج البحث عن "${q}"`
     },
     en: {
       search: 'Search products...', all: 'All', allProducts: 'All products', nProducts: n => `${n} ${n === 1 ? 'product' : 'products'}`,
@@ -43,7 +43,7 @@
       shopNow: 'Shop now', shopBy: 'Shop by section', cod: 'Cash on delivery', viaWa: 'Order on WhatsApp',
       pcount: n => `${n} products available`, newB: 'New', related: 'You may also like', quantity: 'Quantity', toTop: 'Back to top',
       chatWa: 'Chat with us on WhatsApp', prev: 'Previous', next: 'Next', sectionsT: 'Sections', contact: 'Contact us',
-      sortLbl: 'Sort', quickView: 'Quick view', addedShort: 'Added', viewAll: n => `${n} products`
+      sortLbl: 'Sort', quickView: 'Quick view', addedShort: 'Added', viewAll: n => `${n} products`, results: q => `Results for "${q}"`
     }
   };
 

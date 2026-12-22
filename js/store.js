@@ -53,12 +53,15 @@
 
   function renderChips() {
     const s = sections(), offers = hasOffers();
-    if (!filter.startsWith('c:') && !['*', ...(offers ? ['offers'] : []), ...s.map(x => x.key)].includes(filter)) filter = '*';
-    $('chips').setAttribute('aria-label', t('all'));
-    if (filter.startsWith('c:') && !cats.some(c => c.id === filter.slice(2) && products.some(p => inSection(p, c.id)))) filter = '*';
+    /* no "all products" tab: the customer always browses one section (or the offers) */
+    const first = s.length ? s[0].key : '*';
+    if (!filter.startsWith('c:') && ![...(offers ? ['offers'] : []), ...s.map(x => x.key)].includes(filter)) filter = first;
+    $('chips').setAttribute('aria-label', t('sectionsT'));
+    if (filter.startsWith('c:') && !cats.some(c => c.id === filter.slice(2) && products.some(p => inSection(p, c.id)))) filter = first;
+    $('chips').hidden = !s.length && !offers;
     const top = filter.startsWith('c:') ? topOf(filter.slice(2)) : null;
     const on = x => x.key === filter || (top && x.key === 'c:' + top.id);
-    $('chips').innerHTML = [{ key: '*', label: t('all') }, ...(offers ? [{ key: 'offers', label: t('offers') }] : []), ...s]
+    $('chips').innerHTML = [...s, ...(offers ? [{ key: 'offers', label: t('offers') }] : [])]
       .map(x => `<button class="chip" type="button" data-cat="${esc(x.key)}" aria-pressed="${!!on(x)}">${esc(x.label)}</button>`).join('');
     const sub = subSections();
     $('subchips').hidden = !sub;
@@ -75,7 +78,8 @@
 
   function filtered() {
     const q = $('q').value.trim().toLowerCase();
-    const r = products.filter(p => match(p) && (!q || [p.name.ar, p.name.en, p.desc.ar, p.desc.en, catLabel(p)].join(' ').toLowerCase().includes(q)));
+    /* a search looks through every section */
+    const r = products.filter(p => (q ? true : match(p)) && (!q || [p.name.ar, p.name.en, p.desc.ar, p.desc.en, catLabel(p)].join(' ').toLowerCase().includes(q)));
     const s = $('sort').value;
     const cmp = {
       low: (a, b) => price(a).final - price(b).final,
@@ -114,7 +118,8 @@
   function renderGrid() {
     const s = sections().find(x => x.key === filter);
     const path = filter.startsWith('c:') ? App.catPath(cats, filter.slice(2)) : '';
-    $('ltitle').textContent = filter === '*' ? t('allProducts') : filter === 'offers' ? t('offers') : (path || (s ? s.label : t('allProducts')));
+    const q = $('q').value.trim();
+    $('ltitle').textContent = q ? t('results', q) : filter === '*' ? t('allProducts') : filter === 'offers' ? t('offers') : (path || (s ? s.label : t('allProducts')));
     if (failed) { $('lnote').textContent = t('loadErr'); $('grid').innerHTML = ''; return; }
     if (!loaded) { $('lnote').textContent = t('loading'); $('grid').innerHTML = Array.from({ length: 8 }, () => '<div class="sk" aria-hidden="true"><i class="a"></i><i class="l"></i><i class="l2"></i></div>').join(''); return; }
     const r = filtered();
@@ -284,7 +289,7 @@
     const d = b.dataset;
     if (d.close !== undefined) { b.closest('dialog').close(); return; }
     if (d.cat) {
-      filter = d.cat; renderChips(); renderGrid();
+      filter = d.cat; $('q').value = ''; $('chips').classList.remove('dim'); renderChips(); renderGrid();
       if (d.jump !== undefined || b.id === 'offersCta') $('shop').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
       return;
     }
@@ -324,7 +329,7 @@
     $('toTop').classList.toggle('on', y > 700);
   }, { passive: true });
   $('toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
-  $('q').addEventListener('input', renderGrid);
+  $('q').addEventListener('input', () => { renderGrid(); $('chips').classList.toggle('dim', !!$('q').value.trim()); });
   $('sform').addEventListener('submit', e => { e.preventDefault(); renderGrid(); });
   $('sort').addEventListener('change', renderGrid);
   $('cform').addEventListener('input', updateWa);

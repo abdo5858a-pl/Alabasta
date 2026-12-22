@@ -169,3 +169,4 @@ dialog[open]::backdrop{animation:fade .3s}
   .shop .p{opacity:1;transform:none}
   .fly{display:none}
 }
+.chips.dim{opacity:.45}
