@@ -149,3 +149,6 @@ legend{font-weight:700;padding:0 6px}
 .scroll{overflow-x:auto}
 @media(max-width:560px){.al.sel4{grid-template-columns:28px 52px minmax(0,1fr)}.al.sel4 .acts{grid-column:1/-1}}
 .err{color:var(--bad)}
+footer .credit{display:block;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff26;text-align:center;font-size:14px;color:#d7deeb}
+#appView,#loginView{min-height:calc(100vh - 160px)}
+footer > .credit:first-child{margin-top:0;padding-top:0;border:0}

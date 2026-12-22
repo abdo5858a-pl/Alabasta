@@ -17,7 +17,7 @@
       inc: 'زيادة', dec: 'تقليل', theme: 'تبديل الوضع الفاتح والغامق', lang: 'English', langLabel: 'Switch to English',
       wa: 'واتساب', defaultName: 'ألاباستا', defaultTag: 'تسوق أحسن المنتجات واطلب بسهولة عبر واتساب', currency: 'ج.م',
       offers: 'العروض', left: n => `باقي ${n} بس`, maxQty: n => `المتاح ${n} بس`, orderNo: 'رقم الطلب',
-      orderCode: 'كود الطلب للمتجر (متمسحوش)', until: d => `العرض لحد ${d}`, outCart: 'خلص من المخزن واتشال من السلة', sent: 'اتبعت طلبك. كمّل في واتساب.'
+      orderCode: 'كود الطلب للمتجر (متمسحوش)', until: d => `العرض لحد ${d}`, outCart: 'خلص من المخزن واتشال من السلة', sent: 'اتبعت طلبك. كمّل في واتساب.', credit: 'تم التصميم بواسطة Ahmed Abdelfattah'
     },
     en: {
       search: 'Search products...', all: 'All', allProducts: 'All products', nProducts: n => `${n} ${n === 1 ? 'product' : 'products'}`,
@@ -35,7 +35,7 @@
       inc: 'Increase', dec: 'Decrease', theme: 'Toggle light and dark mode', lang: 'عربي', langLabel: 'التحويل للعربية',
       wa: 'WhatsApp', defaultName: 'Alabasta', defaultTag: 'Shop great products and order easily on WhatsApp', currency: 'EGP',
       offers: 'Offers', left: n => `Only ${n} left`, maxQty: n => `Only ${n} available`, orderNo: 'Order number',
-      orderCode: 'Store code (please keep)', until: d => `Offer ends ${d}`, outCart: 'Sold out and removed from your cart', sent: 'Order sent. Continue in WhatsApp.'
+      orderCode: 'Store code (please keep)', until: d => `Offer ends ${d}`, outCart: 'Sold out and removed from your cart', sent: 'Order sent. Continue in WhatsApp.', credit: 'Designed by Ahmed Abdelfattah'
     }
   };
 
