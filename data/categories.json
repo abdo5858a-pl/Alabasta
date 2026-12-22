@@ -1,5 +1,65 @@
 [
   {
+    "id": "s1a29f20dbf6cl",
+    "name": {
+      "ar": "ملابس",
+      "en": "Clothing"
+    },
+    "parent": "",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f20dbf6cim5z",
+    "name": {
+      "ar": "رجال",
+      "en": "Mens"
+    },
+    "parent": "s1a29f20dbf6cl",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f20dbf6cww32",
+    "name": {
+      "ar": "سيدات",
+      "en": "Womens"
+    },
+    "parent": "s1a29f20dbf6cl",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f20dbf6climj",
+    "name": {
+      "ar": "اولاد",
+      "en": "Boys"
+    },
+    "parent": "s1a29f20dbf6cl",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f20dbf6cukpc",
+    "name": {
+      "ar": "بنات",
+      "en": "Girls"
+    },
+    "parent": "s1a29f20dbf6cl",
+    "discount": 0,
+    "until": ""
+  },
+  {
+    "id": "s1a29f20dbf6sh",
+    "name": {
+      "ar": "أحذية",
+      "en": "Shoes"
+    },
+    "parent": "",
+    "discount": 0,
+    "until": ""
+  },
+  {
     "id": "smxz1it6lim5z",
     "name": {
       "ar": "رجال",
@@ -7,7 +67,7 @@
     },
     "discount": 0,
     "until": "",
-    "parent": ""
+    "parent": "s1a29f20dbf6sh"
   },
   {
     "id": "smxz1j1sgww32",
@@ -17,7 +77,7 @@
     },
     "discount": 0,
     "until": "",
-    "parent": ""
+    "parent": "s1a29f20dbf6sh"
   },
   {
     "id": "smxz1jfl5limj",
@@ -27,7 +87,7 @@
     },
     "discount": 0,
     "until": "",
-    "parent": ""
+    "parent": "s1a29f20dbf6sh"
   },
   {
     "id": "smxz1jkdrukpc",
@@ -37,46 +97,6 @@
     },
     "discount": 0,
     "until": "",
-    "parent": ""
-  },
-  {
-    "id": "s1a29f150addmc",
-    "name": {
-      "ar": "ملابس",
-      "en": "Clothing"
-    },
-    "parent": "smxz1it6lim5z",
-    "discount": 0,
-    "until": ""
-  },
-  {
-    "id": "s1a29f150addms",
-    "name": {
-      "ar": "أحذية",
-      "en": "Shoes"
-    },
-    "parent": "smxz1it6lim5z",
-    "discount": 0,
-    "until": ""
-  },
-  {
-    "id": "s1a29f150addwc",
-    "name": {
-      "ar": "ملابس",
-      "en": "Clothing"
-    },
-    "parent": "smxz1j1sgww32",
-    "discount": 0,
-    "until": ""
-  },
-  {
-    "id": "s1a29f150addws",
-    "name": {
-      "ar": "أحذية",
-      "en": "Shoes"
-    },
-    "parent": "smxz1j1sgww32",
-    "discount": 0,
-    "until": ""
+    "parent": "s1a29f20dbf6sh"
   }
 ]
