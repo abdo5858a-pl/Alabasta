@@ -4,6 +4,8 @@
   const { esc, t } = App;
 
   let products = [], cats = [], settings = App.normSettings({}), filter = '*', loaded = false, failed = false;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isNew = p => p.created && Date.now() - p.created < 7 * 864e5;
   let cart = {};
   try { cart = JSON.parse(App.store.get('cart') || '{}') || {}; } catch (e) { cart = {}; }
   let orderNo = App.store.get('orderNo') || '';
@@ -19,6 +21,9 @@
     $('htag').textContent = App.pick(settings.tagline) || t('defaultTag');
     document.title = storeName();
     $('fphone').textContent = settings.phone ? `${t('wa')}: +${settings.phone}` : '';
+    $('ftag').textContent = App.pick(settings.tagline) || t('defaultTag');
+    const fab = $('waFab'); fab.hidden = !settings.phone;
+    if (settings.phone) fab.href = 'https://wa.me/' + settings.phone;
   }
 
   /* sections: saved sections that have products, then older free-text categories */
@@ -81,29 +86,105 @@
     return r.sort((a, b) => (App.inStock(b) - App.inStock(a)) || cmp(a, b));
   }
 
-  function card(p) {
+  const cartIco = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/></svg>';
+  const eyeIco = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function tags(p) {
+    const pr = price(p), ok = App.inStock(p);
+    return `<span class="tags">${!ok ? `<span class="tag out">${esc(t('out'))}</span>` : ''}${ok && pr.pct ? `<span class="tag">${esc(t('off', App.num(pr.pct)))}</span>` : ''}${ok && isNew(p) ? `<span class="tag new">${esc(t('newB'))}</span>` : ''}</span>`;
+  }
+  function card(p, i) {
     const pr = price(p), ok = App.inStock(p), name = App.pick(p.name);
     const low = ok && p.stock != null && p.stock <= 5;
-    return `<article class="p">
-      <button class="ph" type="button" data-view="${esc(p.id)}" aria-label="${esc(t('details') + ': ' + name)}">${App.pic(p)}${!ok ? `<span class="tag out">${esc(t('out'))}</span>` : pr.pct ? `<span class="tag">${esc(t('off', App.num(pr.pct)))}</span>` : ''}</button>
+    return `<article class="p" style="--d:${Math.min(i % 12, 11) * 45}ms">
+      <div style="position:relative"><button class="ph" type="button" data-view="${esc(p.id)}" aria-label="${esc(t('details') + ': ' + name)}">${App.pic(p)}</button>${tags(p)}
+      <button class="quick" type="button" data-view="${esc(p.id)}" aria-label="${esc(t('quickView'))}" tabindex="-1">${eyeIco}</button></div>
       <div class="b"><span class="c">${esc(catLabel(p))}</span><h3>${esc(name)}</h3>
       ${low ? `<span class="low">${esc(t('left', App.num(p.stock)))}</span>` : ''}
       <div class="price"><b>${esc(money(pr.final))}</b>${pr.pct ? `<s>${esc(money(pr.base))}</s>` : ''}</div>
-      <button class="add" type="button" data-add="${esc(p.id)}" ${ok ? '' : 'disabled'}>${esc(ok ? t('add') : t('unavailable'))}</button></div>
+      <button class="add" type="button" data-add="${esc(p.id)}" ${ok ? '' : 'disabled'}>${ok ? cartIco : ''}<span>${esc(ok ? t('add') : t('unavailable'))}</span></button></div>
     </article>`;
   }
+
+  /* reveal cards as they scroll into view */
+  const io = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -40px 0px' }) : null;
+  function reveal(root) { root.querySelectorAll('.p:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in')); }
 
   function renderGrid() {
     const s = sections().find(x => x.key === filter);
     const path = filter.startsWith('c:') ? App.catPath(cats, filter.slice(2)) : '';
     $('ltitle').textContent = filter === '*' ? t('allProducts') : filter === 'offers' ? t('offers') : (path || (s ? s.label : t('allProducts')));
     if (failed) { $('lnote').textContent = t('loadErr'); $('grid').innerHTML = ''; return; }
-    if (!loaded) { $('lnote').textContent = t('loading'); return; }
+    if (!loaded) { $('lnote').textContent = t('loading'); $('grid').innerHTML = Array.from({ length: 8 }, () => '<div class="sk" aria-hidden="true"><i class="a"></i><i class="l"></i><i class="l2"></i></div>').join(''); return; }
     const r = filtered();
     $('lnote').textContent = products.length ? t('nProducts', App.num(r.length)) : '';
     if (!products.length) { $('grid').innerHTML = `<div class="empty"><h3>${esc(t('storeEmpty'))}</h3><p class="note">${esc(t('emptyHint'))}</p></div>`; return; }
     if (!r.length) { $('grid').innerHTML = `<div class="empty"><h3>${esc(t('noResults'))}</h3><p class="note">${esc(t('tryOther'))}</p></div>`; return; }
     $('grid').innerHTML = r.map(card).join('');
+    reveal($('grid'));
+  }
+
+  /* hero: product count, offers button, featured slider */
+  let slideIdx = 0, slideTimer = null, featured = [];
+  function renderHero() {
+    const avail = products.filter(App.inStock);
+    $('pcount').textContent = t('pcount', App.num(avail.length));
+    $('offersCta').hidden = !hasOffers();
+    const withImg = avail.filter(p => p.img);
+    const pool = withImg.length >= 3 ? withImg : avail;
+    featured = [...pool].sort((a, b) => (price(b).pct - price(a).pct) || (b.created - a.created)).slice(0, 6);
+    $('feat').hidden = !featured.length;
+    $('slides').innerHTML = featured.map((p, i) => {
+      const pr = price(p);
+      return `<div class="slide" role="group" aria-label="${i + 1} / ${featured.length}"><button class="im" type="button" data-view="${esc(p.id)}" aria-label="${esc(t('details') + ': ' + App.pick(p.name))}">${App.pic(p)}${tags(p)}</button>
+        <div><span class="sc">${esc(catLabel(p))}</span><h3>${esc(App.pick(p.name))}</h3>
+        <div class="price"><b>${esc(money(pr.final))}</b>${pr.pct ? `<s>${esc(money(pr.base))}</s>` : ''}</div>
+        <button class="primary add2" type="button" data-add="${esc(p.id)}">${esc(t('add'))}</button></div></div>`;
+    }).join('');
+    $('dots').innerHTML = featured.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${i + 1}" aria-current="${i === slideIdx}"></button>`).join('');
+    slideIdx = Math.min(slideIdx, Math.max(0, featured.length - 1));
+    autoplay();
+  }
+  function go(i, smooth = true) {
+    if (!featured.length) return;
+    slideIdx = (i + featured.length) % featured.length;
+    const box = $('slides'), x = slideIdx * (box.clientWidth + 14);
+    box.scrollTo({ left: getComputedStyle(box).direction === 'rtl' ? -x : x, behavior: smooth && !calm ? 'smooth' : 'auto' });
+    $('dots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === slideIdx));
+  }
+  function autoplay() {
+    clearInterval(slideTimer);
+    if (calm || featured.length < 2) return;
+    slideTimer = setInterval(() => { if (!document.hidden) go(slideIdx + 1); }, 4500);
+  }
+
+  /* shop-by-section tiles */
+  function renderTiles() {
+    const tops = App.catTree(cats).filter(x => !x.depth).map(x => x.c).map(c => ({ c, list: products.filter(p => inSection(p, c.id)) })).filter(x => x.list.length);
+    $('tilesec').hidden = tops.length < 2;
+    $('tiles').innerHTML = tops.map(({ c, list }) => {
+      const pic = list.find(p => p.img) || list[0];
+      return `<button class="tile" type="button" data-cat="c:${esc(c.id)}" data-jump>${App.pic(pic)}<span class="go" aria-hidden="true">↗</span><span class="tt"><b>${esc(App.pick(c.name))}</b><span>${esc(t('viewAll', App.num(list.length)))}</span></span></button>`;
+    }).join('');
+    $('flinks').innerHTML = tops.map(({ c }) => `<li><button type="button" data-cat="c:${esc(c.id)}" data-jump>${esc(App.pick(c.name))}</button></li>`).join('');
+  }
+
+  /* little "fly to cart" animation from a product picture */
+  function fly(fromBtn) {
+    const btn = $('cartBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    if (calm || !fromBtn) return;
+    const box = fromBtn.closest('.p, .slide, .pv');
+    const img = box && box.querySelector('.ph img, .ph svg, .im img, .im svg');
+    if (!img) return;
+    const a = img.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'fly';
+    const size = Math.min(a.width, 160);
+    Object.assign(f.style, { left: a.left + (a.width - size) / 2 + 'px', top: a.top + (a.height - size) / 2 + 'px', width: size + 'px', height: size + 'px' });
+    f.appendChild(img.cloneNode(true)); document.body.appendChild(f);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    requestAnimationFrame(() => { f.style.transform = `translate(${dx}px,${dy}px) scale(.15)`; f.style.opacity = '.4'; });
+    setTimeout(() => f.remove(), 750);
   }
 
   /* cart */
@@ -156,44 +237,93 @@
     else { a.href = '#'; a.setAttribute('aria-disabled', 'true'); }
     $('cstatus').textContent = !n ? '' : !ph ? t('waNoPhone') : !ready ? t('waFill') : '';
   }
-  function add(id) {
+  function add(id, btn, n = 1) {
     const p = byId(id); if (!p || !App.inStock(p)) return;
     const q = cart[id] || 0;
     if (q >= cap(p)) { App.toast(t('maxQty', App.num(cap(p)))); return; }
-    cart[id] = q + 1; saveCart(); renderCart(); App.toast(t('added'));
+    cart[id] = Math.min(cap(p), q + n); saveCart(); renderCart(); App.toast(t('added'));
+    fly(btn);
+    if (btn && btn.classList.contains('add')) {
+      const sp = btn.querySelector('span'); const old = sp && sp.textContent;
+      btn.classList.add('ok'); if (sp) sp.textContent = t('addedShort');
+      setTimeout(() => { btn.classList.remove('ok'); if (sp) sp.textContent = old; }, 1200);
+    }
   }
 
+  let viewQty = 1;
   function openView(id) {
     const p = byId(id); if (!p) return;
     const ok = App.inStock(p), pr = price(p);
     const c = p.catId && cats.find(k => k.id === p.catId);
-    const until = pr.pct ? ((p.disc && App.live(p.disc.until) && p.disc.until) || (c && c.discount && c.until) || '') : '';
+    const parent = c && c.parent && cats.find(k => k.id === c.parent);
+    const until = pr.pct ? ((p.disc && App.live(p.disc.until) && p.disc.until) || (c && c.discount && c.until) || (parent && parent.discount && parent.until) || '') : '';
+    viewQty = 1;
+    const top = p.catId ? topOf(p.catId) : null;
+    const rel = products.filter(x => x.id !== p.id && App.inStock(x) && (top ? inSection(x, top.id) : true))
+      .sort((a, b) => ((b.catId === p.catId) - (a.catId === p.catId)) || (b.created - a.created)).slice(0, 8);
     $('vt').textContent = App.pick(p.name);
-    $('vbody').innerHTML = `<div class="pv"><div class="im">${App.pic(p)}</div><div>
+    $('vbody').innerHTML = `<div class="pv"><div class="im" id="vim">${App.pic(p)}${tags(p)}</div><div>
       <span class="note">${esc(catLabel(p))}</span><h3>${esc(App.pick(p.name))}</h3>
-      <div class="price"><b style="font-size:24px">${esc(money(pr.final))}</b>${pr.pct ? `<s>${esc(money(pr.base))}</s> <span class="tag" style="position:static">${esc(t('off', App.num(pr.pct)))}</span>` : ''}</div>
+      <div class="price"><b style="font-size:26px">${esc(money(pr.final))}</b>${pr.pct ? `<s>${esc(money(pr.base))}</s>` : ''}</div>
       ${until ? `<div class="note">${esc(t('until', until))}</div>` : ''}
       ${ok && p.stock != null && p.stock <= 5 ? `<div class="low">${esc(t('left', App.num(p.stock)))}</div>` : ''}
       <p>${esc(App.pick(p.desc))}</p>
-      <button class="primary" type="button" data-add="${esc(p.id)}" style="width:100%" ${ok ? '' : 'disabled'}>${esc(ok ? t('add') : t('unavailableNow'))}</button></div></div>`;
-    if (!$('view').open) $('view').showModal();
+      ${ok ? `<div class="vq"><span class="note">${esc(t('quantity'))}</span><div class="qty"><button type="button" data-vq="1" aria-label="${esc(t('inc'))}">+</button><span id="vqn">${App.num(1)}</span><button type="button" data-vq="-1" aria-label="${esc(t('dec'))}">−</button></div></div>` : ''}
+      <button class="primary" type="button" data-vadd="${esc(p.id)}" style="width:100%" ${ok ? '' : 'disabled'}>${esc(ok ? t('add') : t('unavailableNow'))}</button></div></div>
+      ${rel.length ? `<div class="rel"><h4>${esc(t('related'))}</h4><div class="rrow">${rel.map(x => `<button class="rc" type="button" data-view="${esc(x.id)}"><div class="t2">${App.pic(x)}</div><b>${esc(App.pick(x.name))}</b><span>${esc(money(price(x).final))}</span></button>`).join('')}</div></div>` : ''}`;
+    $('vbody').dataset.id = p.id;
+    if (!$('view').open) $('view').showModal(); else $('view').querySelector('.db').scrollTop = 0;
+    $('vim').addEventListener('click', e => { if (!calm && e.target.tagName === 'IMG') e.currentTarget.classList.toggle('zoom'); });
   }
 
-  function render() { applySettings(); renderChips(); renderGrid(); renderCart(); }
+  function render() { applySettings(); renderChips(); renderGrid(); renderCart(); if (loaded) { renderHero(); renderTiles(); } }
 
   /* events */
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     if (d.close !== undefined) { b.closest('dialog').close(); return; }
-    if (d.cat) { filter = d.cat; renderChips(); renderGrid(); return; }
-    if (d.add) { add(d.add); return; }
+    if (d.cat) {
+      filter = d.cat; renderChips(); renderGrid();
+      if (d.jump !== undefined || b.id === 'offersCta') $('shop').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+      return;
+    }
+    if (d.add) { add(d.add, b); return; }
+    if (d.vadd) { add(d.vadd, b, viewQty); return; }
+    if (d.vq) {
+      const p = byId($('vbody').dataset.id); if (!p) return;
+      viewQty = Math.max(1, Math.min(cap(p) - (cart[p.id] || 0) || 1, viewQty + Number(d.vq)));
+      $('vqn').textContent = App.num(viewQty); return;
+    }
+    if (d.dot) { go(Number(d.dot)); autoplay(); return; }
     if (d.view) { openView(d.view); return; }
     if (d.inc) { add(d.inc); return; }
     if (d.dec) { cart[d.dec] = (cart[d.dec] || 0) - 1; if (cart[d.dec] <= 0) delete cart[d.dec]; saveCart(); renderCart(); }
   });
   document.querySelectorAll('dialog').forEach(dl => dl.addEventListener('click', e => { if (e.target === dl) dl.close(); }));
   $('cartBtn').addEventListener('click', () => { renderCart(); $('cart').showModal(); });
+  $('fPrev').addEventListener('click', () => { go(slideIdx - 1); autoplay(); });
+  $('fNext').addEventListener('click', () => { go(slideIdx + 1); autoplay(); });
+  $('feat').addEventListener('pointerenter', () => clearInterval(slideTimer));
+  $('feat').addEventListener('pointerleave', autoplay);
+  $('feat').addEventListener('focusin', () => clearInterval(slideTimer));
+  let st; $('slides').addEventListener('scroll', () => {
+    clearTimeout(st); st = setTimeout(() => {
+      const w = $('slides').clientWidth; if (!w) return;
+      const i = Math.round(Math.abs($('slides').scrollLeft) / (w + 14));
+      if (i !== slideIdx && i < featured.length) { slideIdx = i; $('dots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === slideIdx)); }
+    }, 80);
+  }, { passive: true });
+  $('feat').addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const fwd = (e.key === 'ArrowLeft') === (App.lang === 'ar'); go(slideIdx + (fwd ? 1 : -1)); autoplay(); }
+  });
+  /* header shadow and back-to-top */
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    $('top').classList.toggle('scrolled', y > 8);
+    $('toTop').classList.toggle('on', y > 700);
+  }, { passive: true });
+  $('toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
   $('q').addEventListener('input', renderGrid);
   $('sform').addEventListener('submit', e => { e.preventDefault(); renderGrid(); });
   $('sort').addEventListener('change', renderGrid);
@@ -222,7 +352,7 @@
   $('clearCart').addEventListener('click', () => { cart = {}; orderNo = ''; App.store.set('orderNo', null); saveCart(); renderCart(); });
   document.addEventListener('langchange', () => {
     render();
-    if ($('view').open) { const id = $('vbody').querySelector('[data-add]')?.dataset.add; if (id) openView(id); }
+    if ($('view').open) { const id = $('vbody').dataset.id; if (id) openView(id); }
   });
 
   /* keep checkout fields across reloads */

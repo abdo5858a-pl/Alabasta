@@ -17,7 +17,11 @@
       inc: 'زيادة', dec: 'تقليل', theme: 'تبديل الوضع الفاتح والغامق', lang: 'English', langLabel: 'Switch to English',
       wa: 'واتساب', defaultName: 'ألاباستا', defaultTag: 'تسوق أحسن المنتجات واطلب بسهولة عبر واتساب', currency: 'ج.م',
       offers: 'العروض', left: n => `باقي ${n} بس`, maxQty: n => `المتاح ${n} بس`, orderNo: 'رقم الطلب',
-      orderCode: 'كود الطلب للمتجر (متمسحوش)', until: d => `العرض لحد ${d}`, outCart: 'خلص من المخزن واتشال من السلة', sent: 'اتبعت طلبك. كمّل في واتساب.', credit: 'تم التصميم بواسطة Ahmed Abdelfattah'
+      orderCode: 'كود الطلب للمتجر (متمسحوش)', until: d => `العرض لحد ${d}`, outCart: 'خلص من المخزن واتشال من السلة', sent: 'اتبعت طلبك. كمّل في واتساب.', credit: 'تم التصميم بواسطة Ahmed Abdelfattah',
+      shopNow: 'تسوق دلوقتي', shopBy: 'تسوق حسب القسم', cod: 'الدفع عند الاستلام', viaWa: 'الطلب عبر واتساب',
+      pcount: n => `${n} منتج متاح`, newB: 'جديد', related: 'ممكن يعجبك كمان', quantity: 'الكمية', toTop: 'لأول الصفحة',
+      chatWa: 'كلمنا على واتساب', prev: 'السابق', next: 'التالي', sectionsT: 'الأقسام', contact: 'تواصل معانا',
+      sortLbl: 'الترتيب', quickView: 'عرض سريع', addedShort: 'اتضاف', viewAll: n => `${n} منتج`
     },
     en: {
       search: 'Search products...', all: 'All', allProducts: 'All products', nProducts: n => `${n} ${n === 1 ? 'product' : 'products'}`,
@@ -35,7 +39,11 @@
       inc: 'Increase', dec: 'Decrease', theme: 'Toggle light and dark mode', lang: 'عربي', langLabel: 'التحويل للعربية',
       wa: 'WhatsApp', defaultName: 'Alabasta', defaultTag: 'Shop great products and order easily on WhatsApp', currency: 'EGP',
       offers: 'Offers', left: n => `Only ${n} left`, maxQty: n => `Only ${n} available`, orderNo: 'Order number',
-      orderCode: 'Store code (please keep)', until: d => `Offer ends ${d}`, outCart: 'Sold out and removed from your cart', sent: 'Order sent. Continue in WhatsApp.', credit: 'Designed by Ahmed Abdelfattah'
+      orderCode: 'Store code (please keep)', until: d => `Offer ends ${d}`, outCart: 'Sold out and removed from your cart', sent: 'Order sent. Continue in WhatsApp.', credit: 'Designed by Ahmed Abdelfattah',
+      shopNow: 'Shop now', shopBy: 'Shop by section', cod: 'Cash on delivery', viaWa: 'Order on WhatsApp',
+      pcount: n => `${n} products available`, newB: 'New', related: 'You may also like', quantity: 'Quantity', toTop: 'Back to top',
+      chatWa: 'Chat with us on WhatsApp', prev: 'Previous', next: 'Next', sectionsT: 'Sections', contact: 'Contact us',
+      sortLbl: 'Sort', quickView: 'Quick view', addedShort: 'Added', viewAll: n => `${n} products`
     }
   };
 

@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alabasta | ألاباستا</title>
 <meta name="description" content="متجر أونلاين: تصفح المنتجات واطلب عبر واتساب.">
+<meta name="theme-color" content="#1b2a4a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/store.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23ff6a2b'/%3E%3Cpath d='M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z' fill='%23fff'/%3E%3C/svg%3E">
 <script src="js/common.js"></script>
 </head>
-<body>
-<header>
+<body class="shop">
+<header id="top">
   <div class="wrap">
     <a class="logo" href="./">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff6a2b"/><path d="M9 13h16l-1.6 11.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8z" fill="#fff"/><path d="M13 13v-1.5a4 4 0 0 1 8 0V13" fill="none" stroke="#fff" stroke-width="2.2"/></svg>
@@ -25,38 +27,74 @@
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap">
-    <h1 class="sname"></h1>
-    <p id="htag"></p>
-    <form class="search" id="sform" role="search">
-      <input id="q" type="search" data-tp="search" data-ta="search" autocomplete="off">
-    </form>
-    <div class="chips" id="chips" role="group"></div>
-    <div class="chips" id="subchips" role="group" hidden></div>
+<section class="hero2">
+  <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
+  <div class="wrap hgrid">
+    <div class="htext">
+      <h1 class="sname"></h1>
+      <p id="htag"></p>
+      <div class="hcta">
+        <a class="primary big" href="#shop" data-t="shopNow"></a>
+        <button class="glass" type="button" id="offersCta" data-cat="offers" hidden data-t="offers"></button>
+      </div>
+      <ul class="trust">
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span data-t="cod"></span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span data-t="viaWa"></span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg><span id="pcount"></span></li>
+      </ul>
+    </div>
+    <div class="feat" id="feat" hidden>
+      <div class="slides" id="slides" aria-roledescription="carousel"></div>
+      <div class="fnav">
+        <button class="fbtn" type="button" id="fPrev" data-ta="prev">‹</button>
+        <div class="dots" id="dots"></div>
+        <button class="fbtn" type="button" id="fNext" data-ta="next">›</button>
+      </div>
+    </div>
   </div>
 </section>
 
-<main class="wrap">
-  <div class="bar">
-    <div><h2 id="ltitle"></h2><div class="note" id="lnote"></div></div>
-    <select id="sort" class="sel" aria-label="sort">
-      <option value="new" data-t="sortNew"></option>
-      <option value="low" data-t="sortLow"></option>
-      <option value="high" data-t="sortHigh"></option>
-      <option value="name" data-t="sortName"></option>
-    </select>
+<section class="wrap tilesec" id="tilesec" hidden>
+  <h2 class="sech" data-t="shopBy"></h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<main id="shop">
+  <div class="toolbar">
+    <div class="wrap">
+      <div class="trow">
+        <form class="search2" id="sform" role="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" data-tp="search" data-ta="search" autocomplete="off">
+        </form>
+        <select id="sort" class="sel" data-ta="sortLbl">
+          <option value="new" data-t="sortNew"></option>
+          <option value="low" data-t="sortLow"></option>
+          <option value="high" data-t="sortHigh"></option>
+          <option value="name" data-t="sortName"></option>
+        </select>
+      </div>
+      <div class="chips" id="chips" role="group"></div>
+      <div class="chips" id="subchips" role="group" hidden></div>
+    </div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="wrap">
+    <div class="bar"><div><h2 id="ltitle"></h2><div class="note" id="lnote"></div></div></div>
+    <div class="grid" id="grid"></div>
+  </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div><b class="sname"></b><div id="fphone" dir="ltr"></div></div>
-    <div data-t="footer"></div>
+<footer class="foot2">
+  <div class="wrap fgrid">
+    <div><b class="sname fbrand"></b><p id="ftag"></p></div>
+    <div><b data-t="sectionsT"></b><ul id="flinks"></ul></div>
+    <div><b data-t="contact"></b><p id="fphone" dir="ltr"></p><p data-t="footer"></p></div>
   </div>
   <div class="wrap credit" data-t="credit"></div>
 </footer>
+
+<a class="fab wa-fab" id="waFab" href="#" target="_blank" rel="noopener" hidden data-ta="chatWa"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<button class="fab totop" id="toTop" type="button" data-ta="toTop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
 
 <dialog id="view" aria-labelledby="vt">
   <div class="dh"><h2 id="vt"></h2><button class="x" type="button" data-close data-ta="close">×</button></div>
