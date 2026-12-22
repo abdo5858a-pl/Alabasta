@@ -1,7 +1,7 @@
 {
   "name": {
-    "ar": "ألاباستا",
-    "en": "Alabasta"
+    "ar": "Masadora",
+    "en": "Masadora"
   },
   "tagline": {
     "ar": "تسوق أحسن المنتجات واطلب بسهولة عبر واتساب",
@@ -11,5 +11,6 @@
   "currency": {
     "ar": "ج.م",
     "en": "EGP"
-  }
+  },
+  "orderApi": ""
 }
