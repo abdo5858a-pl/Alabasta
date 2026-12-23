@@ -50,22 +50,31 @@
     return subs.length ? { top, subs } : null;
   }
   const hasOffers = () => products.some(p => price(p).pct > 0);
+  /* a main section opens on its first sub-section that has products (there is no "all" tab) */
+  function resolve(key) {
+    if (!key.startsWith('c:')) return key;
+    const c = cats.find(k => k.id === key.slice(2));
+    if (!c || topOf(c.id) !== c) return key;
+    const sub = kids(c.id).find(k => products.some(p => p.catId === k.id));
+    return sub && !products.some(p => p.catId === c.id) ? 'c:' + sub.id : key;
+  }
 
   function renderChips() {
     const s = sections(), offers = hasOffers();
     /* no "all products" tab: the customer always browses one section (or the offers) */
-    const first = s.length ? s[0].key : '*';
+    const first = offers ? 'offers' : s.length ? resolve(s[0].key) : '*';
     if (!filter.startsWith('c:') && ![...(offers ? ['offers'] : []), ...s.map(x => x.key)].includes(filter)) filter = first;
     $('chips').setAttribute('aria-label', t('sectionsT'));
     if (filter.startsWith('c:') && !cats.some(c => c.id === filter.slice(2) && products.some(p => inSection(p, c.id)))) filter = first;
     $('chips').hidden = !s.length && !offers;
     const top = filter.startsWith('c:') ? topOf(filter.slice(2)) : null;
     const on = x => x.key === filter || (top && x.key === 'c:' + top.id);
-    $('chips').innerHTML = [...s, ...(offers ? [{ key: 'offers', label: t('offers') }] : [])]
+    filter = resolve(filter);
+    $('chips').innerHTML = [...(offers ? [{ key: 'offers', label: t('offers') }] : []), ...s]
       .map(x => `<button class="chip" type="button" data-cat="${esc(x.key)}" aria-pressed="${!!on(x)}">${esc(x.label)}</button>`).join('');
     const sub = subSections();
     $('subchips').hidden = !sub;
-    $('subchips').innerHTML = sub ? [{ key: 'c:' + sub.top.id, label: t('all') }, ...sub.subs.map(k => ({ key: 'c:' + k.id, label: App.pick(k.name) }))]
+    $('subchips').innerHTML = sub ? [...sub.subs.map(k => ({ key: 'c:' + k.id, label: App.pick(k.name) }))]
       .map(x => `<button class="chip sub" type="button" data-cat="${esc(x.key)}" aria-pressed="${x.key === filter}">${esc(x.label)}</button>`).join('') : '';
   }
 
